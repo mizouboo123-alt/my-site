@@ -16,6 +16,8 @@ DISCORD_INVITE = "https://discord.gg/KXG6T8kUY"
 # رقم حسابك في ديسكورد (User ID) باش كي يكليكي واحد على بطاقة المدير يدخل لحسابك.
 # مثال: OWNER_DISCORD_ID = "123456789012345678"
 OWNER_DISCORD_ID = "1562196582026182675"
+# رقم حساب King VON (الأدمن) فديسكورد — كيولي كليكابل على البطاقة.
+ADMIN_DISCORD_ID = "1358525711257702610"
 # رابط Webhook تاع ديسكورد (سرّي) — ما كيتكتبش فالكود، كيتقرا من Environment Variable
 # فـ Render: Dashboard ← Environment ← Add Environment Variable ← DISCORD_WEBHOOK
 # محلياً: فـ PowerShell دير  $env:DISCORD_WEBHOOK="https://discord.com/api/webhooks/..."
@@ -274,6 +276,7 @@ a.owner:hover{transform:translateY(-4px);box-shadow:0 0 48px rgba(255,60,60,.45)
 .contact-side .sec-title{font-size:1.2rem}
 .contact-side .sec-title::after{width:46px;height:3px;margin-inline:auto}
 .contact-side .side-lead{color:var(--muted);font-size:.92rem;line-height:1.8;margin:.75rem auto 1.4rem;max-width:17rem}
+a.owner.admin:hover{box-shadow:0 0 48px rgba(139,157,255,.45),inset 0 0 22px rgba(0,0,0,.6)}
 .owner.admin{background:linear-gradient(160deg,rgba(30,26,70,.9),rgba(8,8,14,.96));
   border-color:rgba(139,157,255,.5);
   box-shadow:0 0 34px rgba(139,157,255,.18),inset 0 0 22px rgba(0,0,0,.6)}
@@ -770,13 +773,14 @@ TEMPLATES = {
     <aside class="contact-side reveal">
       <h2 class="sec-title">{{ t.team_title }}</h2>
       <p class="side-lead">{{ t.team_note }}</p>
-      <div class="owner admin">
+      {% set atag = "a" if admin_link else "div" %}
+      <{{ atag }} class="owner admin"{% if admin_link %} href="{{ admin_link }}" target="_blank" rel="noopener noreferrer" aria-label="King VON — Discord"{% endif %}>
         <div class="crown" aria-hidden="true">🛡️</div>
         <div class="avatar"><img src="{{ admin_avatar }}" alt="King VON" width="102" height="102" loading="lazy"></div>
         <h3 class="oname">King VON</h3>
         <div class="orn" aria-hidden="true"><i></i><b>◆</b><i></i></div>
         <p class="orole">{{ t.admin_role }}</p>
-      </div>
+      </{{ atag }}>
     </aside>
   </div>
 </section>
@@ -795,7 +799,8 @@ def current_lang():
 def inject():
     lang = current_lang()
     owner_link = f"https://discord.com/users/{OWNER_DISCORD_ID.strip()}" if OWNER_DISCORD_ID.strip() else ""
-    return {"t": TEXT[lang], "lang": lang, "discord": DISCORD_INVITE, "owner_link": owner_link,
+    admin_link = f"https://discord.com/users/{ADMIN_DISCORD_ID.strip()}" if ADMIN_DISCORD_ID.strip() else ""
+    return {"t": TEXT[lang], "lang": lang, "discord": DISCORD_INVITE, "owner_link": owner_link, "admin_link": admin_link,
             "site_url": SITE_URL, "google_verification": GOOGLE_SITE_VERIFICATION,
             "discord_logo": DISCORD_LOGO, "avatar": AVATAR, "admin_avatar": ADMIN_AVATAR}
 
