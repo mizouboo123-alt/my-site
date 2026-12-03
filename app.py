@@ -54,6 +54,9 @@ TEXT = {
         "footer_note": "موقع سيرفر 𝐆𝐇𝐎𝐒𝐓𝐒 · سهرة، ألغاز، وصحاب جدد.",
         "footer_small": "كل الحقوق محفوظة",
         "sound_on": "شغّل الصوت", "sound_off": "كتم الصوت",
+        "intro_lines": ["في الظلام… شيء ما يراقبك.", "ما كل من دخل خرج كما كان."],
+        "intro_enter": "ادخل إن جرؤت", "intro_skip": "تخطي",
+        "intro_hint": "الصوت كيبدا مع الدخول",
         "services_lead": "هاذي هي الخدمات اللي كنقدمو فالسيرفر وفالموقع.",
         "contact_lead": "عمّر الفورم وغادي توصلنا رسالتك مباشرة فديسكورد.",
         "cta": "اضغط هنا",
@@ -101,6 +104,9 @@ TEXT = {
         "footer_note": "The GHOSTS server site · nights, riddles and new friends.",
         "footer_small": "All rights reserved",
         "sound_on": "Play sound", "sound_off": "Mute sound",
+        "intro_lines": ["In the dark… something is watching.", "Not everyone who entered left the same."],
+        "intro_enter": "Enter if you dare", "intro_skip": "Skip",
+        "intro_hint": "Sound starts as you enter",
         "services_lead": "These are the things we offer on the server and on this site.",
         "contact_lead": "Fill the form and your message lands straight in our Discord.",
         "cta": "Click here",
@@ -285,6 +291,57 @@ footer{margin-top:5vh;border-top:1px solid var(--line);background:rgba(6,9,15,.6
 .soundbtn[data-state="ready"]{animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(139,157,255,.12)}}
 
+/* ---------- intro ---------- */
+.intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;padding:24px;
+  background:radial-gradient(circle at 50% 45%,#0b1016 0%,#05070a 70%,#030507 100%);
+  color:#e9eef0;overflow:hidden;transition:opacity .7s ease,visibility .7s}
+.intro.out{opacity:0;visibility:hidden;pointer-events:none}
+html.no-intro .intro{display:none}
+html.intro-lock body{overflow:hidden}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.intro .vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.88) 100%)}
+.intro .in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:900px}
+.intro .eyes{display:flex;gap:26px;height:10px;opacity:0;animation:introEyes 3.6s ease-in-out .35s forwards}
+.intro .eyes i{width:9px;height:9px;border-radius:50%;background:#9fd6e6;
+  box-shadow:0 0 14px 4px rgba(159,214,230,.55);animation:introBlink 3.6s ease-in-out .35s forwards}
+@keyframes introEyes{0%{opacity:0}18%{opacity:1}82%{opacity:1}100%{opacity:0}}
+@keyframes introBlink{0%,30%,38%,100%{transform:scaleY(1)}34%{transform:scaleY(.08)}}
+.intro h1{direction:ltr;font-family:Cinzel,Georgia,serif;font-weight:600;margin:0;line-height:1;
+  font-size:clamp(44px,11.5vw,116px);letter-spacing:.16em;padding-inline-start:.16em}
+.intro h1 span{display:inline-block;opacity:0;filter:blur(16px);transform:translateY(14px);
+  animation:introAppear 1.2s cubic-bezier(.2,.7,.2,1) forwards}
+.intro h1 span:nth-child(1){animation-delay:.85s}
+.intro h1 span:nth-child(2){animation-delay:.98s}
+.intro h1 span:nth-child(3){animation-delay:1.11s}
+.intro h1 span:nth-child(4){animation-delay:1.24s}
+.intro h1 span:nth-child(5){animation-delay:1.37s}
+.intro h1 span:nth-child(6){animation-delay:1.5s}
+@keyframes introAppear{
+  0%{opacity:0;filter:blur(16px);transform:translateY(14px)}
+  60%{opacity:1}
+  100%{opacity:1;filter:blur(0);transform:translateY(0);text-shadow:0 0 28px rgba(159,214,230,.35)}
+}
+.intro h1.flick span{animation:introAppear 0s forwards,introFlick 7s steps(1) 6s infinite}
+@keyframes introFlick{0%,91%,95%,100%{opacity:1}92%{opacity:.35}93%{opacity:1}94%{opacity:.5}}
+.intro .lines{font-weight:300;font-size:clamp(15px,3.1vw,21px);line-height:1.9;color:#8a9aa3;max-width:30em}
+.intro .lines p{margin:0;opacity:0;animation:introFade 1.5s ease forwards}
+.intro .lines p:nth-child(1){animation-delay:2.6s}
+.intro .lines p:nth-child(2){animation-delay:3.3s}
+@keyframes introFade{to{opacity:1}}
+.intro .enterbtn{margin-top:6px;opacity:0;animation:introFade 1.1s ease 4s forwards;color:#e9eef0;
+  padding:12px 38px;border:1px solid rgba(233,238,240,.35);border-radius:2px;background:none;
+  font:inherit;font-weight:500;font-size:17px;cursor:pointer;
+  transition:background .3s,color .3s,border-color .3s,box-shadow .3s}
+.intro .enterbtn:hover,.intro .enterbtn:focus-visible{background:#e9eef0;color:#06080b;
+  border-color:#e9eef0;box-shadow:0 0 30px rgba(159,214,230,.45);outline:none}
+.intro .hint{font-size:12px;color:#8a9aa3;letter-spacing:.02em;opacity:0;animation:introFade 1s ease 4.8s forwards}
+.intro .skip{position:absolute;bottom:14px;inset-inline-start:16px;z-index:3;background:none;border:0;
+  color:#8a9aa3;font:inherit;font-size:13px;cursor:pointer;opacity:.6;transition:opacity .2s}
+.intro .skip:hover,.intro .skip:focus-visible{opacity:1}
+@media(max-width:520px){.intro h1{letter-spacing:.09em;padding-inline-start:.09em}.intro .lines{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.intro{display:none!important}}
+
 /* ---------- motion ---------- */
 .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
 .js .reveal.in{opacity:1;transform:none}
@@ -334,11 +391,34 @@ TEMPLATES = {
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%BB%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Cinzel:wght@600&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('style') }}">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    (function () {
+      document.documentElement.classList.add('js');
+      var seen = false;
+      try { seen = sessionStorage.getItem('ghosts_intro') === '1'; } catch (e) {}
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (seen || calm) { document.documentElement.classList.add('no-intro'); }
+      else { document.documentElement.classList.add('intro-lock'); }
+    })();
+  </script>
 </head>
 <body>
+  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="{{ t.name }}">
+    <canvas id="introFog" aria-hidden="true"></canvas>
+    <div class="vig" aria-hidden="true"></div>
+    <div class="in">
+      <div class="eyes" aria-hidden="true"><i></i><i></i></div>
+      <h1 id="introTitle" aria-label="GHOSTS"><span>G</span><span>H</span><span>O</span><span>S</span><span>T</span><span>S</span></h1>
+      <div class="lines">
+        {% for line in t.intro_lines %}<p>{{ line }}</p>{% endfor %}
+      </div>
+      <button class="enterbtn" id="introEnter" type="button">{{ t.intro_enter }}</button>
+      <div class="hint">🔊 {{ t.intro_hint }}</div>
+    </div>
+    <button class="skip" id="introSkip" type="button">{{ t.intro_skip }}</button>
+  </div>
   <header class="bar">
     <a class="logo" href="{{ url_for('home') }}"><span class="boo" aria-hidden="true">👻</span>{{ t.name }}</a>
     <button class="navtoggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
@@ -439,6 +519,84 @@ TEMPLATES = {
         ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
           document.addEventListener(ev, kick, { passive: true });
         });
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      var el = document.getElementById('intro');
+      if (!el || document.documentElement.classList.contains('no-intro')) return;
+      var enter = document.getElementById('introEnter');
+      var skip = document.getElementById('introSkip');
+      var title = document.getElementById('introTitle');
+      var fog = document.getElementById('introFog');
+      var closed = false;
+
+      function close() {
+        if (closed) return;
+        closed = true;
+        el.classList.add('out');
+        document.documentElement.classList.remove('intro-lock');
+        try { sessionStorage.setItem('ghosts_intro', '1'); } catch (e) {}
+        window.setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 800);
+      }
+
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      el.addEventListener('click', close);
+      if (enter) enter.addEventListener('click', close);
+      if (skip) skip.addEventListener('click', function (e) { e.stopPropagation(); close(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close();
+      });
+      window.setTimeout(close, 30000);
+      if (title) window.setTimeout(function () { title.classList.add('flick'); }, 6200);
+
+      if (fog && fog.getContext) {
+        var x = fog.getContext('2d'), W, H, blobs = [], i;
+        function size() {
+          var d = Math.min(window.devicePixelRatio || 1, 2);
+          W = fog.width = Math.floor(innerWidth * d);
+          H = fog.height = Math.floor(innerHeight * d);
+        }
+        size();
+        window.addEventListener('resize', size);
+        for (i = 0; i < 14; i++) {
+          blobs.push({
+            x: Math.random(), y: Math.random(),
+            r: .18 + Math.random() * .25,
+            vx: (Math.random() - .5) * .00018,
+            vy: (Math.random() - .5) * .00008,
+            a: .035 + Math.random() * .05
+          });
+        }
+        function draw(b) {
+          var px = b.x * W, py = b.y * H, r = b.r * Math.max(W, H);
+          var g = x.createRadialGradient(px, py, 0, px, py, r);
+          g.addColorStop(0, 'rgba(170,200,215,' + b.a + ')');
+          g.addColorStop(1, 'rgba(170,200,215,0)');
+          x.fillStyle = g;
+          x.fillRect(px - r, py - r, r * 2, r * 2);
+        }
+        if (calm) {
+          blobs.forEach(draw);
+        } else {
+          (function frame() {
+            if (closed) return;
+            x.clearRect(0, 0, W, H);
+            blobs.forEach(function (b) {
+              b.x += b.vx; b.y += b.vy;
+              if (b.x < -.3) b.x = 1.3;
+              if (b.x > 1.3) b.x = -.3;
+              if (b.y < -.3) b.y = 1.3;
+              if (b.y > 1.3) b.y = -.3;
+              draw(b);
+            });
+            requestAnimationFrame(frame);
+          })();
+        }
       }
     })();
   </script>
