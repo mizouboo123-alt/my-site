@@ -64,6 +64,10 @@ TEXT = {
         "intro_enter": "ادخل إن جرؤت", "intro_skip": "تخطي",
         "intro_hint": "الموسيقى كتبدا مع الدخول — ولا شغّلها دابا",
         "intro_sound": "شغّل الموسيقى",
+        "intro_sound_on": "🔇 فعّل الصوت",
+        "intro_sound_off": "🔊 أوقف الصوت",
+        "intro_join": "انضم إلى الأرواح",
+        "intro_whisper": ["هل سمعت ذلك؟", "لا تلتفت…", "نحن هنا قبلك", "اسمك مسجّل عندنا", "قريبًا ستراهم", "أحدهم خلفك الآن"],
         "services_lead": "هاذي هي الخدمات اللي كنقدمو فالسيرفر وفالموقع.",
         "contact_lead": "عمّر الفورم وغادي توصلنا رسالتك مباشرة فديسكورد.",
         "cta": "اضغط هنا",
@@ -118,6 +122,10 @@ TEXT = {
         "intro_enter": "Enter if you dare", "intro_skip": "Skip",
         "intro_hint": "Music starts as you enter — or play it now",
         "intro_sound": "Play the music",
+        "intro_sound_on": "🔇 Enable sound",
+        "intro_sound_off": "🔊 Mute sound",
+        "intro_join": "Join the ghosts",
+        "intro_whisper": ["Did you hear that?", "Don't look back…", "We were here first", "Your name is written here", "Soon you'll see them", "Someone is behind you"],
         "services_lead": "These are the things we offer on the server and on this site.",
         "contact_lead": "Fill the form and your message lands straight in our Discord.",
         "cta": "Click here",
@@ -333,61 +341,146 @@ footer{margin-top:5vh;border-top:1px solid var(--line);background:rgba(6,9,15,.6
 .soundbtn[data-state="ready"]{animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(139,157,255,.12)}}
 
-/* ---------- intro ---------- */
-.intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;padding:24px;
+/* ---------- intro (cinematic) ---------- */
+.intro{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:crosshair;color:#e9eef0;
   background:radial-gradient(circle at 50% 45%,#0b1016 0%,#05070a 70%,#030507 100%);
-  color:#e9eef0;overflow:hidden;transition:opacity .7s ease,visibility .7s}
+  font-family:Tajawal,Tahoma,Arial,sans-serif;
+  transition:opacity .7s ease,visibility .7s}
 .intro.out{opacity:0;visibility:hidden;pointer-events:none}
 html.no-intro .intro{display:none}
 html.intro-lock body{overflow:hidden}
-.intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.intro .vig{position:absolute;inset:0;pointer-events:none;
+.intro *{box-sizing:border-box}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.intro .vignette{position:absolute;inset:0;pointer-events:none;z-index:1;
   background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.88) 100%)}
-.intro .in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:900px}
-.intro .eyes{display:flex;gap:26px;height:10px;opacity:0;animation:introEyes 3.6s ease-in-out .35s forwards}
-.intro .eyes i{width:9px;height:9px;border-radius:50%;background:#9fd6e6;
-  box-shadow:0 0 14px 4px rgba(159,214,230,.55);animation:introBlink 3.6s ease-in-out .35s forwards}
-@keyframes introEyes{0%{opacity:0}18%{opacity:1}82%{opacity:1}100%{opacity:0}}
-@keyframes introBlink{0%,30%,38%,100%{transform:scaleY(1)}34%{transform:scaleY(.08)}}
-.intro h1{direction:ltr;font-family:Cinzel,Georgia,serif;font-weight:600;margin:0;line-height:1;
-  font-size:clamp(44px,11.5vw,116px);letter-spacing:.16em;padding-inline-start:.16em}
-.intro h1 span{display:inline-block;opacity:0;filter:blur(16px);transform:translateY(14px);
-  animation:introAppear 1.2s cubic-bezier(.2,.7,.2,1) forwards}
-.intro h1 span:nth-child(1){animation-delay:.85s}
-.intro h1 span:nth-child(2){animation-delay:.98s}
-.intro h1 span:nth-child(3){animation-delay:1.11s}
-.intro h1 span:nth-child(4){animation-delay:1.24s}
-.intro h1 span:nth-child(5){animation-delay:1.37s}
-.intro h1 span:nth-child(6){animation-delay:1.5s}
-@keyframes introAppear{
-  0%{opacity:0;filter:blur(16px);transform:translateY(14px)}
-  60%{opacity:1}
-  100%{opacity:1;filter:blur(0);transform:translateY(0);text-shadow:0 0 28px rgba(159,214,230,.35)}
+
+/* ghosts drifting in the background */
+.intro .drift{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.intro .drift svg{position:absolute;width:120px;fill:#e9eef0;filter:blur(3px);opacity:0}
+.intro .drift svg:nth-child(1){top:62%;animation:ifloat 26s linear 5s infinite}
+.intro .drift svg:nth-child(2){top:18%;width:80px;animation:ifloat 34s linear 14s infinite reverse}
+.intro .drift svg:nth-child(3){top:78%;width:170px;filter:blur(6px);animation:ifloat 42s linear 22s infinite}
+@keyframes ifloat{
+  0%{left:-200px;opacity:0;transform:translateY(0)}
+  10%{opacity:.09}
+  50%{transform:translateY(-40px)}
+  90%{opacity:.09}
+  100%{left:110%;opacity:0;transform:translateY(10px)}
 }
-.intro h1.flick span{animation:introAppear 0s forwards,introFlick 7s steps(1) 6s infinite}
-@keyframes introFlick{0%,91%,95%,100%{opacity:1}92%{opacity:.35}93%{opacity:1}94%{opacity:.5}}
-.intro .lines{font-weight:300;font-size:clamp(15px,3.1vw,21px);line-height:1.9;color:#8a9aa3;max-width:30em}
-.intro .lines p{margin:0;opacity:0;animation:introFade 1.5s ease forwards}
-.intro .lines p:nth-child(1){animation-delay:2.6s}
-.intro .lines p:nth-child(2){animation-delay:3.3s}
-@keyframes introFade{to{opacity:1}}
-.intro .enterbtn{margin-top:6px;opacity:0;animation:introFade 1.1s ease 4s forwards;color:#e9eef0;
+
+/* flashlight: hidden things only visible near the cursor */
+.intro .secret{position:absolute;inset:0;z-index:1;pointer-events:none;
+  -webkit-mask-image:radial-gradient(circle 150px at var(--mx) var(--my),#000 0%,transparent 100%);
+          mask-image:radial-gradient(circle 150px at var(--mx) var(--my),#000 0%,transparent 100%)}
+.intro .secret span{position:absolute;font-weight:500;color:#b3262e;font-size:clamp(16px,3vw,24px);
+  text-shadow:0 0 12px rgba(179,38,46,.6);white-space:nowrap}
+.intro .secret svg{position:absolute;width:70px;fill:#e9eef0;opacity:.5}
+
+/* lightning */
+.intro .bolt{position:absolute;inset:0;z-index:5;background:#dfeaf2;opacity:0;pointer-events:none;
+  mix-blend-mode:screen}
+.intro .bolt.go{animation:ibolt .9s linear}
+@keyframes ibolt{0%{opacity:0}6%{opacity:.75}12%{opacity:.05}20%{opacity:.5}34%{opacity:0}100%{opacity:0}}
+
+.intro .stage{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:24px;gap:18px}
+.intro .eyes{display:flex;gap:26px;height:10px;margin:0 0 4px;opacity:0;
+  animation:ieyes 4.2s ease-in-out .8s forwards}
+.intro .eyes i{width:9px;height:9px;border-radius:50%;background:#9fd6e6;
+  box-shadow:0 0 14px 4px rgba(159,214,230,.55);animation:iblink 4.2s ease-in-out .8s forwards}
+@keyframes ieyes{0%{opacity:0}18%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@keyframes iblink{0%,30%,38%,100%{transform:scaleY(1)}34%{transform:scaleY(.08)}}
+
+.intro h1{direction:ltr;font-family:Cinzel,Georgia,serif;font-weight:600;margin:0;line-height:1;
+  font-size:clamp(46px,13vw,128px);letter-spacing:.16em;margin-right:-.16em;position:relative;
+  text-shadow:none}
+.intro h1 span{display:inline-block;opacity:0;filter:blur(18px);transform:translateY(14px);
+  animation:iappear 1.4s cubic-bezier(.2,.7,.2,1) forwards}
+.intro h1 span:nth-child(1){animation-delay:2.7s}
+.intro h1 span:nth-child(2){animation-delay:2.95s}
+.intro h1 span:nth-child(3){animation-delay:3.2s}
+.intro h1 span:nth-child(4){animation-delay:3.45s}
+.intro h1 span:nth-child(5){animation-delay:3.7s}
+.intro h1 span:nth-child(6){animation-delay:3.95s}
+@keyframes iappear{0%{opacity:0;filter:blur(18px);transform:translateY(14px)}60%{opacity:1}
+  100%{opacity:1;filter:blur(0);transform:translateY(0);text-shadow:0 0 28px rgba(159,214,230,.35)}}
+.intro h1.flick span{animation:iappear 0s forwards,iflick 7s steps(1) infinite}
+@keyframes iflick{0%,91%,95%,100%{opacity:1}92%{opacity:.35}93%{opacity:1}94%{opacity:.5}}
+.intro h1.glitch{animation:ishake .35s steps(2) 1}
+.intro h1.glitch span{text-shadow:3px 0 rgba(179,38,46,.8),-3px 0 rgba(159,214,230,.8)}
+@keyframes ishake{0%{transform:translate(0)}25%{transform:translate(-6px,2px) skewX(6deg)}
+  50%{transform:translate(5px,-2px) skewX(-5deg)}75%{transform:translate(-3px,1px)}100%{transform:translate(0)}}
+
+.intro h1 b{position:absolute;top:88%;width:4px;height:0;border-radius:0 0 4px 4px;
+  background:linear-gradient(#b3262e,rgba(179,38,46,0));opacity:0;animation:idrip 6s ease-in infinite}
+.intro h1 b:nth-of-type(1){left:14%;animation-delay:6.5s}
+.intro h1 b:nth-of-type(2){left:41%;animation-delay:9s}
+.intro h1 b:nth-of-type(3){left:63%;animation-delay:7.8s}
+.intro h1 b:nth-of-type(4){left:88%;animation-delay:11s}
+@keyframes idrip{0%{height:0;opacity:0}8%{opacity:1}65%{height:80px;opacity:.9}100%{height:100px;opacity:0}}
+
+.intro .lines{font-weight:300;font-size:clamp(16px,3.4vw,24px);line-height:1.9;color:#8a9aa3;max-width:30em}
+.intro .lines p{margin:0;opacity:0;animation:ifade 2s ease forwards}
+.intro .lines p:nth-child(1){animation-delay:5.4s}
+.intro .lines p:nth-child(2){animation-delay:6.8s}
+@keyframes ifade{to{opacity:1}}
+
+.intro .whisper{height:1.6em;font-weight:300;font-size:clamp(14px,2.6vw,18px);color:#b3262e;
+  letter-spacing:.04em;opacity:0;transition:opacity 1.4s ease;text-shadow:0 0 10px rgba(179,38,46,.5)}
+.intro .whisper.on{opacity:.85}
+
+.intro .iactions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:2px 0 0;
+  opacity:0;animation:ifade 2s ease 8.6s forwards}
+.intro .btn{font-family:inherit;font-weight:500;font-size:17px;color:#e9eef0;text-decoration:none;
   padding:12px 38px;border:1px solid rgba(233,238,240,.35);border-radius:2px;background:none;
-  font:inherit;font-weight:500;font-size:17px;cursor:pointer;
-  transition:background .3s,color .3s,border-color .3s,box-shadow .3s}
-.intro .enterbtn:hover,.intro .enterbtn:focus-visible{background:#e9eef0;color:#06080b;
+  box-shadow:none;cursor:pointer;display:inline-block;
+  transition:background .3s,border-color .3s,box-shadow .3s,color .3s}
+.intro .btn:hover,.intro .btn:focus-visible{background:#e9eef0;color:#06080b;
   border-color:#e9eef0;box-shadow:0 0 30px rgba(159,214,230,.45);outline:none}
-.intro .hint{font-size:12px;color:#8a9aa3;letter-spacing:.02em;opacity:0;animation:introFade 1s ease 4.8s forwards}
-.intro .introsound{margin-top:0;background:none;border:1px solid rgba(159,214,230,.28);color:#9fd6e6;
-  font:inherit;font-size:13.5px;padding:7px 20px;border-radius:99px;cursor:pointer;opacity:0;
-  animation:introFade 1s ease 4.45s forwards;transition:background .25s,border-color .25s,color .25s}
-.intro .introsound:hover,.intro .introsound:focus-visible{background:rgba(159,214,230,.12);border-color:#9fd6e6;outline:none}
-.intro .introsound.on{animation:none;opacity:.5;border-color:rgba(159,214,230,.2)}
-.intro .skip{position:absolute;bottom:14px;inset-inline-start:16px;z-index:3;background:none;border:0;
-  color:#8a9aa3;font:inherit;font-size:13px;cursor:pointer;opacity:.6;transition:opacity .2s}
-.intro .skip:hover,.intro .skip:focus-visible{opacity:1}
-@media(max-width:520px){.intro h1{letter-spacing:.09em;padding-inline-start:.09em}.intro .lines{font-size:14px}}
-@media(prefers-reduced-motion:reduce){.intro{display:none!important}}
+.intro .btn.alt{border-color:rgba(179,38,46,.6);color:#e8a3a7;background:none}
+.intro .btn.alt:hover,.intro .btn.alt:focus-visible{background:#b3262e;
+  border-color:#b3262e;color:#fff;box-shadow:0 0 30px rgba(179,38,46,.5)}
+
+.intro .tools{position:absolute;bottom:14px;left:16px;z-index:6;display:flex;gap:14px}
+.intro .tools button{background:none;border:0;color:#8a9aa3;font:inherit;font-size:13px;
+  cursor:pointer;opacity:.65;padding:4px 2px}
+.intro .tools button:hover,.intro .tools button:focus-visible{opacity:1;outline:none}
+
+.intro .pulse{position:absolute;inset:0;z-index:1;pointer-events:none;
+  box-shadow:inset 0 0 140px 20px rgba(179,38,46,.55);opacity:0;
+  animation:ibeat 1.8s ease-in-out 6s infinite}
+@keyframes ibeat{0%,100%{opacity:0}10%{opacity:.7}22%{opacity:.15}34%{opacity:.5}60%{opacity:0}}
+
+.intro .status{direction:ltr;font-family:"Courier New",monospace;font-size:13px;color:#8a9aa3;
+  min-height:1.4em;opacity:0;animation:ifade 1.5s ease 9.4s forwards}
+.intro .status em{font-style:normal;color:#9fd6e6}
+
+.intro .rise{position:absolute;z-index:4;width:60px;fill:#e9eef0;pointer-events:none;filter:blur(1px);
+  animation:irise 2.6s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes irise{0%{opacity:.7;transform:translate(-50%,-50%) scale(.6)}
+  100%{opacity:0;transform:translate(-50%,-260px) scale(1.5) rotate(8deg)}}
+
+.intro .flash{position:absolute;z-index:5;left:50%;top:50%;width:min(70vw,420px);fill:#e9eef0;
+  pointer-events:none;opacity:0;transform:translate(-50%,-50%)}
+.intro .flash.go{animation:iflash .45s steps(1)}
+@keyframes iflash{0%{opacity:.9;transform:translate(-50%,-50%) scale(.9)}25%{opacity:0}
+  40%{opacity:.7;transform:translate(-48%,-50%) scale(1.15)}60%,100%{opacity:0}}
+
+@media(max-width:520px){.intro h1{letter-spacing:.09em;margin-right:-.09em}.intro .lines{font-size:14px}
+  .intro .secret span{font-size:16px}}
+@media(prefers-reduced-motion:reduce){
+  .intro h1 span,.intro .lines p,.intro .iactions,.intro .status{animation:none!important;opacity:1;
+    filter:none;transform:none}
+  .intro .eyes,.intro .drift,.intro .bolt,.intro .pulse,.intro h1 b,.intro .secret{display:none}
+}
+@media(max-height:700px){
+  .intro .stage{gap:10px;padding:16px 18px 58px}
+  .intro h1{font-size:clamp(38px,10vw,84px)}
+  .intro .lines{font-size:14px;line-height:1.7}
+  .intro .whisper{font-size:13px;height:1.2em}
+  .intro .btn{padding:10px 26px;font-size:15px}
+  .intro .status{font-size:11px}
+}
 
 /* ---------- motion ---------- */
 .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
@@ -453,19 +546,45 @@ TEMPLATES = {
 </head>
 <body>
   <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="{{ t.name }}">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="ighost" viewBox="0 0 100 120"><path d="M50 4C25 4 10 24 10 48v60c0 6 6 8 10 4l8-8 10 10c3 3 7 3 10 0l2-2 2 2c3 3 7 3 10 0l10-10 8 8c4 4 10 2 10-4V48C90 24 75 4 50 4zM34 46a7 9 0 110 .1zm32 0a7 9 0 110 .1zM50 70a9 12 0 110 .1z" fill-rule="evenodd"/></symbol>
+    </svg>
     <canvas id="introFog" aria-hidden="true"></canvas>
-    <div class="vig" aria-hidden="true"></div>
-    <div class="in">
+    <div class="drift" aria-hidden="true">
+      <svg viewBox="0 0 100 120"><use href="#ighost"/></svg>
+      <svg viewBox="0 0 100 120"><use href="#ighost"/></svg>
+      <svg viewBox="0 0 100 120"><use href="#ighost"/></svg>
+    </div>
+    <div class="secret" aria-hidden="true">
+      <span style="top:22%;right:14%">اهرب</span>
+      <span style="top:68%;right:58%">نراقبك</span>
+      <span style="top:40%;right:80%">هو خلفك</span>
+      <span style="top:82%;right:22%">لا تلتفت</span>
+      <svg style="top:30%;right:44%" viewBox="0 0 100 120"><use href="#ighost"/></svg>
+      <svg style="top:62%;right:8%;width:50px" viewBox="0 0 100 120"><use href="#ighost"/></svg>
+      <svg style="top:12%;right:70%;width:40px" viewBox="0 0 100 120"><use href="#ighost"/></svg>
+    </div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="bolt" id="introBolt" aria-hidden="true"></div>
+    <div class="pulse" aria-hidden="true"></div>
+    <svg class="flash" id="introFlash" viewBox="0 0 100 120" aria-hidden="true"><use href="#ighost"/></svg>
+    <div class="stage">
       <div class="eyes" aria-hidden="true"><i></i><i></i></div>
-      <h1 id="introTitle" aria-label="GHOSTS"><span>G</span><span>H</span><span>O</span><span>S</span><span>T</span><span>S</span></h1>
+      <h1 id="introTitle" aria-label="GHOSTS"><span>G</span><span>H</span><span>O</span><span>S</span><span>T</span><span>S</span><b></b><b></b><b></b><b></b></h1>
       <div class="lines">
         {% for line in t.intro_lines %}<p>{{ line }}</p>{% endfor %}
       </div>
-      <button class="enterbtn" id="introEnter" type="button">{{ t.intro_enter }}</button>
-      <button class="introsound" id="introSound" type="button" aria-pressed="false">🔊 {{ t.intro_sound }}</button>
-      <div class="hint">🔊 {{ t.intro_hint }}</div>
+      <div class="whisper" id="introWhisper" aria-live="off"></div>
+      <div class="iactions">
+        <button class="btn" id="introEnter" type="button">{{ t.intro_enter }}</button>
+        <a class="btn alt" href="{{ discord }}" target="_blank" rel="noopener noreferrer">{{ t.intro_join }}</a>
+      </div>
+      <div class="status" id="introStatus" aria-hidden="true"></div>
     </div>
-    <button class="skip" id="introSkip" type="button">{{ t.intro_skip }}</button>
+    <div class="tools">
+      <button id="introSound" type="button" aria-pressed="false">{{ t.intro_sound_on }}</button>
+      <button id="introSkip" type="button">{{ t.intro_skip }}</button>
+    </div>
   </div>
   <header class="bar">
     <a class="logo" href="{{ url_for('home') }}"><span class="boo" aria-hidden="true">👻</span>{{ t.name }}</a>
@@ -582,85 +701,281 @@ TEMPLATES = {
     (function () {
       var el = document.getElementById('intro');
       if (!el || document.documentElement.classList.contains('no-intro')) return;
-      var enter = document.getElementById('introEnter');
-      var skip = document.getElementById('introSkip');
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) return;
+
       var title = document.getElementById('introTitle');
       var fog = document.getElementById('introFog');
       var snd = document.getElementById('introSound');
-      var closed = false;
+      var skip = document.getElementById('introSkip');
+      var enter = document.getElementById('introEnter');
+      var bolt = document.getElementById('introBolt');
+      var flash = document.getElementById('introFlash');
+      var wEl = document.getElementById('introWhisper');
+      var st = document.getElementById('introStatus');
+      var closed = false, timers = [];
+
+      function later(fn, ms) { timers.push(window.setTimeout(fn, ms)); }
+      function every(fn, ms) { timers.push(window.setInterval(fn, ms)); }
+
+      var t0 = document.title;
+      var keyHandler;
 
       function close() {
         if (closed) return;
         closed = true;
+        timers.forEach(function (id) { clearTimeout(id); clearInterval(id); });
+        timers = [];
+        document.title = t0;
         el.classList.add('out');
         document.documentElement.classList.remove('intro-lock');
         try { sessionStorage.setItem('ghosts_intro', '1'); } catch (e) {}
+        if (keyHandler) document.removeEventListener('keydown', keyHandler);
+        if (ac && master) {
+          try { master.gain.linearRampToValueAtTime(0, ac.currentTime + .5); } catch (e) {}
+          window.setTimeout(function () { try { ac.close(); } catch (e) {} }, 700);
+        }
+        if (window.__bgmStart) {
+          try { if (localStorage.getItem('bgm') !== 'off') window.__bgmStart(); } catch (e) {}
+        }
         window.setTimeout(function () {
           if (el.parentNode) el.parentNode.removeChild(el);
         }, 800);
       }
 
-      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      el.addEventListener('click', close);
-      if (enter) enter.addEventListener('click', close);
-      if (snd) snd.addEventListener('click', function (e) {
-        e.stopPropagation();
-        if (window.__bgmStart) window.__bgmStart();
-        snd.classList.add('on');
-        snd.setAttribute('aria-pressed', 'true');
+      /* ---------- fog + dust + cursor sparks ---------- */
+      var c = fog, x = c.getContext('2d'), W = 0, H = 0, blobs = [], dust = [], sparks = [];
+      function size() {
+        var d = Math.min(window.devicePixelRatio || 1, 2);
+        W = c.width = Math.floor(innerWidth * d);
+        H = c.height = Math.floor(innerHeight * d);
+      }
+      size();
+      window.addEventListener('resize', size);
+      var i;
+      for (i = 0; i < 14; i++) blobs.push({
+        x: Math.random(), y: Math.random(), r: .18 + Math.random() * .25,
+        vx: (Math.random() - .5) * .00018, vy: (Math.random() - .5) * .00008,
+        a: .035 + Math.random() * .05
       });
-      if (skip) skip.addEventListener('click', function (e) { e.stopPropagation(); close(); });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') close();
+      for (i = 0; i < 70; i++) dust.push({
+        x: Math.random(), y: Math.random(), s: .6 + Math.random() * 1.8,
+        v: .00006 + Math.random() * .00022, w: Math.random() * 6.28, a: .15 + Math.random() * .4
       });
-      window.setTimeout(close, 30000);
-      if (title) window.setTimeout(function () { title.classList.add('flick'); }, 6200);
-
-      if (fog && fog.getContext) {
-        var x = fog.getContext('2d'), W, H, blobs = [], i;
-        function size() {
-          var d = Math.min(window.devicePixelRatio || 1, 2);
-          W = fog.width = Math.floor(innerWidth * d);
-          H = fog.height = Math.floor(innerHeight * d);
-        }
-        size();
-        window.addEventListener('resize', size);
-        for (i = 0; i < 14; i++) {
-          blobs.push({
-            x: Math.random(), y: Math.random(),
-            r: .18 + Math.random() * .25,
-            vx: (Math.random() - .5) * .00018,
-            vy: (Math.random() - .5) * .00008,
-            a: .035 + Math.random() * .05
-          });
-        }
-        function draw(b) {
+      function draw() {
+        if (closed) return;
+        x.clearRect(0, 0, W, H);
+        blobs.forEach(function (b) {
+          b.x += b.vx; b.y += b.vy;
+          if (b.x < -.3) b.x = 1.3; if (b.x > 1.3) b.x = -.3;
+          if (b.y < -.3) b.y = 1.3; if (b.y > 1.3) b.y = -.3;
           var px = b.x * W, py = b.y * H, r = b.r * Math.max(W, H);
           var g = x.createRadialGradient(px, py, 0, px, py, r);
           g.addColorStop(0, 'rgba(170,200,215,' + b.a + ')');
           g.addColorStop(1, 'rgba(170,200,215,0)');
-          x.fillStyle = g;
-          x.fillRect(px - r, py - r, r * 2, r * 2);
+          x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2);
+        });
+        dust.forEach(function (p) {
+          p.y -= p.v; p.w += .01; p.x += Math.sin(p.w) * .0003;
+          if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); }
+          x.beginPath(); x.arc(p.x * W, p.y * H, p.s * (W / 1400 + .6), 0, 6.283);
+          x.fillStyle = 'rgba(220,235,242,' + p.a * .5 + ')'; x.fill();
+        });
+        var k = W / innerWidth;
+        for (var q = sparks.length - 1; q >= 0; q--) {
+          var sp = sparks[q]; sp.l -= .02; sp.x += sp.vx; sp.y += sp.vy;
+          if (sp.l <= 0) { sparks.splice(q, 1); continue; }
+          x.beginPath(); x.arc(sp.x * k, sp.y * k, sp.s * k, 0, 6.283);
+          x.fillStyle = 'rgba(159,214,230,' + sp.l * .7 + ')';
+          x.shadowBlur = 10; x.shadowColor = '#9fd6e6'; x.fill(); x.shadowBlur = 0;
         }
-        if (calm) {
-          blobs.forEach(draw);
+        requestAnimationFrame(draw);
+      }
+      draw();
+
+      /* ---------- flashlight follows mouse / finger ---------- */
+      function move(e) {
+        var t = e.touches ? e.touches[0] : e;
+        if (Math.random() < .6) sparks.push({
+          x: t.clientX, y: t.clientY, vx: (Math.random() - .5) * .8,
+          vy: -Math.random() * .8 - .2, s: 1 + Math.random() * 2, l: 1
+        });
+        el.style.setProperty('--mx', t.clientX + 'px');
+        el.style.setProperty('--my', t.clientY + 'px');
+      }
+      el.style.setProperty('--mx', '-300px');
+      el.style.setProperty('--my', '-300px');
+      window.addEventListener('mousemove', move);
+      window.addEventListener('touchmove', move, { passive: true });
+      window.addEventListener('touchstart', move, { passive: true });
+
+      /* ---------- title flicker + glitch ---------- */
+      later(function () { title.classList.add('flick'); }, 6800);
+      function glitch() {
+        title.classList.remove('glitch'); void title.offsetWidth; title.classList.add('glitch');
+        window.setTimeout(function () { title.classList.remove('glitch'); }, 400);
+      }
+
+      /* ---------- whispers ---------- */
+      var W_LINES = {{ t.intro_whisper|tojson }};
+      var wi = 0;
+      function whisper() {
+        if (closed || !W_LINES.length) return;
+        wEl.textContent = W_LINES[wi++ % W_LINES.length];
+        wEl.classList.add('on');
+        window.setTimeout(function () { wEl.classList.remove('on'); }, 2800);
+      }
+      later(function () { whisper(); every(whisper, 6000); }, 9600);
+
+      /* ---------- generated sound (no files) ---------- */
+      var ac = null, master = null, soundOn = false;
+      function noiseBuf(sec) {
+        var b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0);
+        for (var n = 0; n < d.length; n++) d[n] = Math.random() * 2 - 1;
+        return b;
+      }
+      function startAudio() {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        ac = new AC();
+        master = ac.createGain();
+        master.gain.value = 0;
+        master.connect(ac.destination);
+        [55, 58.3, 82.4].forEach(function (f, n) {
+          var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+          o.type = n === 2 ? 'triangle' : 'sine';
+          o.frequency.value = f;
+          g.gain.value = n === 2 ? .05 : .16;
+          lp.type = 'lowpass'; lp.frequency.value = 220;
+          o.connect(lp); lp.connect(g); g.connect(master); o.start();
+        });
+        var nb = ac.createBufferSource(); nb.buffer = noiseBuf(4); nb.loop = true;
+        var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = .6;
+        var ng = ac.createGain(); ng.gain.value = .05;
+        var lfo = ac.createOscillator(), lg = ac.createGain();
+        lfo.frequency.value = .12; lg.gain.value = .04;
+        lfo.connect(lg); lg.connect(ng.gain); lfo.start();
+        nb.connect(bp); bp.connect(ng); ng.connect(master); nb.start();
+      }
+      function thunder() {
+        if (!soundOn || !ac) return;
+        var s = ac.createBufferSource(); s.buffer = noiseBuf(3);
+        var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160;
+        var g = ac.createGain();
+        g.gain.setValueAtTime(.0001, ac.currentTime + .15);
+        g.gain.exponentialRampToValueAtTime(.9, ac.currentTime + .4);
+        g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + 3);
+        s.connect(lp); lp.connect(g); g.connect(ac.destination); s.start();
+      }
+      function thump() {
+        if (!soundOn || !ac) return;
+        [0, .28].forEach(function (d, n) {
+          var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + d;
+          o.type = 'sine';
+          o.frequency.setValueAtTime(70, t);
+          o.frequency.exponentialRampToValueAtTime(38, t + .2);
+          g.gain.setValueAtTime(.0001, t);
+          g.gain.exponentialRampToValueAtTime(n ? .5 : .8, t + .03);
+          g.gain.exponentialRampToValueAtTime(.0001, t + .25);
+          o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .3);
+        });
+      }
+      if (snd) snd.addEventListener('click', function () {
+        if (!ac) startAudio();
+        if (!ac) return;
+        if (ac.state === 'suspended') ac.resume();
+        soundOn = !soundOn;
+        master.gain.cancelScheduledValues(ac.currentTime);
+        master.gain.linearRampToValueAtTime(soundOn ? .5 : 0, ac.currentTime + 1.5);
+        snd.textContent = soundOn ? {{ t.intro_sound_off|tojson }} : {{ t.intro_sound_on|tojson }};
+        snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+        var bgm = document.getElementById('bgm');
+        if (bgm) {
+          if (soundOn) {
+            if (window.__bgmStart) { try { window.__bgmStart(); } catch (e) {} }
+          } else { bgm.pause(); }
+        }
+      });
+
+      /* ---------- lightning ---------- */
+      function strike() {
+        if (closed) return;
+        bolt.classList.remove('go'); void bolt.offsetWidth; bolt.classList.add('go');
+        glitch();
+        later(thunder, 500);
+      }
+      function schedule() {
+        later(function () { strike(); schedule(); }, 9000 + Math.random() * 10000);
+      }
+      later(schedule, 7000);
+      every(function () { if (Math.random() < .35) glitch(); }, 5000);
+
+      /* ---------- heartbeat ---------- */
+      later(function () { every(thump, 1800); }, 6000);
+
+      /* ---------- terminal status + soul counter ---------- */
+      var SOULS = 13;
+      var msg = '> connecting to GHOSTS... souls online: ', ci = 0;
+      function typeIt() {
+        if (closed) return;
+        if (ci <= msg.length) {
+          st.textContent = msg.slice(0, ci++) + '_';
+          later(typeIt, 55);
         } else {
-          (function frame() {
+          var n = 0;
+          (function cnt() {
             if (closed) return;
-            x.clearRect(0, 0, W, H);
-            blobs.forEach(function (b) {
-              b.x += b.vx; b.y += b.vy;
-              if (b.x < -.3) b.x = 1.3;
-              if (b.x > 1.3) b.x = -.3;
-              if (b.y < -.3) b.y = 1.3;
-              if (b.y > 1.3) b.y = -.3;
-              draw(b);
-            });
-            requestAnimationFrame(frame);
+            st.innerHTML = msg + '<em>' + n + '</em>';
+            if (n < SOULS) { n++; later(cnt, 120); }
           })();
         }
       }
+      later(typeIt, 9800);
+
+      /* ---------- click = a ghost rises ---------- */
+      el.addEventListener('click', function (e) {
+        if (e.target.closest('a,button')) return;
+        var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.setAttribute('viewBox', '0 0 100 120');
+        s.setAttribute('class', 'rise');
+        s.style.left = e.clientX + 'px';
+        s.style.top = e.clientY + 'px';
+        s.innerHTML = '<use href="#ighost"/>';
+        el.appendChild(s);
+        window.setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 2700);
+      });
+
+      /* ---------- rare ghost flash ---------- */
+      function flashGhost() {
+        if (closed) return;
+        flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+        glitch(); thunder();
+      }
+      (function nxt() {
+        later(function () { flashGhost(); nxt(); }, 25000 + Math.random() * 25000);
+      })();
+
+      /* ---------- tab title ---------- */
+      document.addEventListener('visibilitychange', function () {
+        if (!closed) document.title = document.hidden ? 'لا تذهب… 👻' : t0;
+      });
+
+      /* ---------- skip: reveal everything ---------- */
+      if (skip) skip.addEventListener('click', function () {
+        var s = document.createElement('style');
+        s.textContent = '.intro h1 span,.intro .lines p,.intro .iactions,.intro .status{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}.intro .eyes{display:none}';
+        document.head.appendChild(s);
+        this.style.display = 'none';
+      });
+
+      /* ---------- controls ---------- */
+      if (enter) enter.addEventListener('click', close);
+      if (skip) skip.addEventListener('click', function (e) { e.stopPropagation(); });
+      keyHandler = function (e) {
+        if (e.key === 'Escape' || e.key === 'Enter') close();
+      };
+      document.addEventListener('keydown', keyHandler);
+      later(close, 45000);
     })();
   </script>
 </body>
