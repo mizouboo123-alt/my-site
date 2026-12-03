@@ -53,6 +53,7 @@ TEXT = {
         "links_title": "روابط سريعة", "join_title": "ديسكورد",
         "footer_note": "موقع سيرفر 𝐆𝐇𝐎𝐒𝐓𝐒 · سهرة، ألغاز، وصحاب جدد.",
         "footer_small": "كل الحقوق محفوظة",
+        "sound_on": "شغّل الصوت", "sound_off": "كتم الصوت",
         "services_lead": "هاذي هي الخدمات اللي كنقدمو فالسيرفر وفالموقع.",
         "contact_lead": "عمّر الفورم وغادي توصلنا رسالتك مباشرة فديسكورد.",
         "cta": "اضغط هنا",
@@ -99,6 +100,7 @@ TEXT = {
         "links_title": "Quick links", "join_title": "Discord",
         "footer_note": "The GHOSTS server site · nights, riddles and new friends.",
         "footer_small": "All rights reserved",
+        "sound_on": "Play sound", "sound_off": "Mute sound",
         "services_lead": "These are the things we offer on the server and on this site.",
         "contact_lead": "Fill the form and your message lands straight in our Discord.",
         "cta": "Click here",
@@ -275,6 +277,14 @@ footer{margin-top:5vh;border-top:1px solid var(--line);background:rgba(6,9,15,.6
 .foot a:hover{color:var(--teal)}
 .copy{border-top:1px solid var(--line);padding:.9rem 5vw;text-align:center;color:var(--muted);font-size:.85rem}
 
+.soundbtn{position:fixed;inset-inline-end:1rem;bottom:1rem;z-index:80;width:3.1rem;height:3.1rem;border-radius:50%;
+  border:1px solid rgba(139,157,255,.45);background:rgba(10,14,24,.82);backdrop-filter:blur(10px);
+  color:var(--ink);font-size:1.15rem;cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 10px 26px -12px rgba(139,157,255,.85);transition:transform .15s,border-color .15s}
+.soundbtn:hover{transform:scale(1.07);border-color:var(--teal)}
+.soundbtn[data-state="ready"]{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(139,157,255,.12)}}
+
 /* ---------- motion ---------- */
 .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
 .js .reveal.in{opacity:1;transform:none}
@@ -385,6 +395,51 @@ TEMPLATES = {
         });
       }, { threshold: 0.12 });
       items.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+  <audio id="bgm" preload="none" playsinline>
+    <source src="{{ url_for('theme_audio') }}" type="audio/mpeg">
+  </audio>
+  <button class="soundbtn" id="soundbtn" type="button" data-state="ready" aria-pressed="false" aria-label="{{ t.sound_on }}" title="{{ t.sound_on }}"><span aria-hidden="true">🔈</span></button>
+  <script>
+    (function () {
+      var a = document.getElementById('bgm'), b = document.getElementById('soundbtn');
+      if (!a || !b) return;
+      var icon = b.querySelector('span');
+      var labelOn = {{ t.sound_on|tojson }}, labelOff = {{ t.sound_off|tojson }};
+      var want = localStorage.getItem('bgm') !== 'off';
+      function paint(state) {
+        b.dataset.state = state;
+        var on = state === 'playing';
+        icon.textContent = on ? '🔊' : (state === 'muted' ? '🔇' : '🔈');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.setAttribute('aria-label', on ? labelOff : labelOn);
+        b.setAttribute('title', on ? labelOff : labelOn);
+      }
+      function start() {
+        a.volume = 0.5;
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { paint(want ? 'ready' : 'muted'); });
+      }
+      b.addEventListener('click', function () {
+        if (a.paused) { want = true; localStorage.setItem('bgm', 'on'); start(); }
+        else { want = false; localStorage.setItem('bgm', 'off'); a.pause(); paint('muted'); }
+      });
+      a.addEventListener('playing', function () { paint('playing'); });
+      a.addEventListener('pause', function () { paint(want ? 'ready' : 'muted'); });
+      a.addEventListener('ended', function () { paint(want ? 'ready' : 'muted'); });
+      paint(want ? 'ready' : 'muted');
+      if (want) {
+        var kick = function () {
+          ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+            document.removeEventListener(ev, kick);
+          });
+          if (want && a.paused) start();
+        };
+        ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+          document.addEventListener(ev, kick, { passive: true });
+        });
+      }
     })();
   </script>
 </body>
@@ -524,6 +579,11 @@ def style():
 @app.route("/bg.gif")
 def bg():
     return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "bg.gif")
+
+
+@app.route("/theme.mp3")
+def theme_audio():
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "theme.mp3")
 
 
 @app.route("/robots.txt")
