@@ -1738,6 +1738,35 @@ def contact():
     return render_template("contact.html")
 
 
+@app.route("/healthz")
+def healthz():
+    """نقطة خفيفة للـ uptime monitor باش يبقى الموقع (والبوت) صاحي."""
+    return Response("ok", mimetype="text/plain")
+
+
+def _start_discord_bot():
+    """كيبدا بوت ديسكورد فـ thread إلا كان التوكن مضبوط."""
+    if os.environ.get("RUN_DISCORD_BOT", "1").strip() != "1":
+        return
+    token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
+    if not token:
+        print("[bot] DISCORD_BOT_TOKEN not set - bot disabled.", flush=True)
+        return
+    # مع Flask debug reloader، نبداو غير فالـ process اللي كيخدم فعلا
+    if os.environ.get("FLASK_DEBUG") == "1" and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
+        return
+    try:
+        from bot import run_bot
+    except Exception as e:
+        print(f"[bot] import failed: {type(e).__name__}: {e}", flush=True)
+        return
+    threading.Thread(target=run_bot, args=(token,), daemon=True, name="ghosts-bot").start()
+    print("[bot] thread started", flush=True)
+
+
+_start_discord_bot()
+
+
 if __name__ == "__main__":
     # PORT كيتحط أوتوماتيكيا فبزاف من المنصات (Render, Railway, Hugging Face...)
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)),

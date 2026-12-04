@@ -24,7 +24,7 @@ Dockerfile        ← اختياري (غير لـ Hugging Face)
 2. كليكي على **+** فوق على اليمين ← **New repository**.
 3. سميه `my-site`، خليه **Public**، وكليكي **Create repository**.
 4. فالصفحة الجديدة كليكي **uploading an existing file**.
-5. جرّ الملفات: `app.py`, `bg.gif`, `requirements.txt`, `Procfile` (و `.gitignore` إلا بغيت).
+5. جرّ الملفات: `app.py`, `bot.py`, `bg.jpg`, `requirements.txt`, `Procfile` (و `.gitignore` إلا بغيت).
 6. تحت كليكي **Commit changes**.
 
 ### ب) ربط Render
@@ -47,12 +47,46 @@ Dockerfile        ← اختياري (غير لـ Hugging Face)
 
 ---
 
+## 🤖 بوت ديسكورد: أمر `/dm` + ترحيب فالخاص
+
+البوت كيتشغل مع نفس خدمة Render (فـ thread)، وكيتفعل غير إلا حطيت `DISCORD_BOT_TOKEN`.
+
+### 1) خلق البوت
+1. سير لـ <https://discord.com/developers/applications> ← **New Application** ← سميه `GHOSTS`.
+2. من اليسار: **Bot** ← **Reset Token** ← **Copy** (هاد التوكن سري، ما تشاركوش).
+3. فـ نفس الصفحة، تحت **Privileged Gateway Intents**، فعّل **SERVER MEMBERS INTENT** (ضروري باش البوت يعرف ملي كيدخل عضو جديد).
+4. من اليسار: **OAuth2** ← **URL Generator**:
+   - **Scopes**: `bot` + `applications.commands`
+   - **Bot Permissions**: `View Channels` + `Send Messages` (كافيين)
+5. حل الرابط اللي تخلق ودخل البوت للسيرفر ديالك.
+
+### 2) ضبط Render
+فـ **Environment Variables** زيد:
+- `DISCORD_BOT_TOKEN` = التوكن ديال البوت
+- `GUILD_ID` = ID ديال السيرفر (كليك يمين على السيرفر ← **Copy Server ID**، خاصك تفعّل Developer Mode)
+- `DM_ALLOWED_IDS` = (اختياري) IDs مسموح ليهم يستعملو `/dm`، مفصولة بفاصلة. الافتراضي هو الاونر.
+- `RUN_DISCORD_BOT` = `1` (خليها `0` إلا بغيتي توقف البوت)
+
+من بعد **Manual Deploy** ← **Deploy latest commit**. فـ **Logs** خاصك تشوف:
+```
+[bot] logged in as GHOSTS#.... (ID)
+```
+
+### 3) الاستعمال
+- فالسيرفر كتب `/dm` ← اختار الشخص ← كتب الرسالة. غير اللي مسموح ليه يقدر يستعملها.
+- ملي كيدخل عضو جديد للسيرفر، كيوصلو فالخاص:
+  **«👻 مرحبا بيك فسيرفر GHOSTS»** + الموقع + تلميح على الباب المخفي.
+
+> ⚠️ مهم: فالخطة المجانية ديال Render، الموقع كيرقد بعد 15 دقيقة بلا HTTP. ملي كيرقد، البوت كيقطع وحتى ترحيب الأعضاء الجدد ما كيوصلش. الحل: دار **Uptime Monitor** مجاني (مثلا <https://cron-job.org> ولا UptimeRobot) كيضرب `https://my-site-iz0h.onrender.com/healthz` كل 10 دقايق باش يبقى صاحي.
+
+---
+
 ## الخيار 2: PythonAnywhere — بلا GitHub وبلا Docker
 
 مجاني، بلا كارت، والرابط كيكون `https://USERNAME.pythonanywhere.com`.
 
 1. سجل فـ <https://www.pythonanywhere.com> (Beginner account = مجاني).
-2. **Files** ← **Upload a file** ← رفع `app.py` و `bg.gif`.
+2. **Files** ← **Upload a file** ← رفع `app.py` و `bot.py` و `bg.jpg`.
 3. **Consoles** ← **Bash** ← كتب:
    ```bash
    pip install --user flask
@@ -108,7 +142,8 @@ Dockerfile        ← اختياري (غير لـ Hugging Face)
 
 ## 🛡️ الحماية اللي مضافة فالموقع
 
-- **الأسرار مخفية**: `SECRET_KEY` و`DISCORD_WEBHOOK` كيتقرو غير من Environment Variables، وفالكود كتبان `********`.
+- **الأسرار مخفية**: `SECRET_KEY` و`DISCORD_WEBHOOK` و`DISCORD_BOT_TOKEN` كيتقرو غير من Environment Variables، وفالكود كتبان `********`.
+- **بوت ديسكورد**: أمر `/dm` محدود للاونر (ولا IDs مسموحة)، والتوكن ما كيتكتبش فالكود.
 - **CSRF**: الفورم ديال «اتصل بنا» فيه رمز سري، وأي إرسال بلا رمز كيترفض.
 - **فخ البوتات**: خانة مخفية (`website`) إلا تعمّرت كيتبلوكا الإرسال بصمت.
 - **حد الإرسال**: 4 رسائل كل 10 دقايق لكل IP، وصفحة `/test-discord` مرة كل دقيقة.
