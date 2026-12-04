@@ -712,17 +712,16 @@ TEMPLATES = {
       });
     })();
   </script>
-  <audio id="bgm" preload="none" playsinline>
-    <source src="{{ url_for('theme_audio') }}" type="audio/mpeg">
-  </audio>
   <button class="soundbtn" id="soundbtn" type="button" data-state="ready" aria-pressed="false" aria-label="{{ t.sound_on }}" title="{{ t.sound_on }}"><span aria-hidden="true">🔈</span></button>
   <script>
     (function () {
-      var a = document.getElementById('bgm'), b = document.getElementById('soundbtn');
-      if (!a || !b) return;
+      var b = document.getElementById('soundbtn');
+      if (!b) return;
       var icon = b.querySelector('span');
       var labelOn = {{ t.sound_on|tojson }}, labelOff = {{ t.sound_off|tojson }};
       var want = localStorage.getItem('bgm') !== 'off';
+      var ac = null, master = null, started = false;
+
       function paint(state) {
         b.dataset.state = state;
         var on = state === 'playing';
@@ -731,33 +730,123 @@ TEMPLATES = {
         b.setAttribute('aria-label', on ? labelOff : labelOn);
         b.setAttribute('title', on ? labelOff : labelOn);
       }
-      function start() {
-        a.volume = 0.5;
-        var p = a.play();
-        if (p && p.catch) p.catch(function () { paint(want ? 'ready' : 'muted'); });
+
+      // صوت خفيف فالخلفية: درون هادي + هوا ناعم (بلا ملفات صوتية)
+      function build() {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ac = new AC();
+        master = ac.createGain();
+        master.gain.value = 0.0001;
+        master.connect(ac.destination);
+
+        [55, 82.4, 110, 164.8].forEach(function (f, i) {
+          var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+          o.type = i === 1 ? 'triangle' : 'sine';
+          o.frequency.value = f;
+          o.detune.value = (i - 1.5) * 3;
+          g.gain.value = [0.055, 0.03, 0.022, 0.008][i];
+          lp.type = 'lowpass';
+          lp.frequency.value = 320;
+          lp.Q.value = 0.4;
+          o.connect(lp); lp.connect(g); g.connect(master);
+          o.start();
+        });
+
+        var len = Math.floor(ac.sampleRate * 6);
+        var buf = ac.createBuffer(1, len, ac.sampleRate);
+        var d = buf.getChannelData(0), last = 0;
+        for (var i = 0; i < len; i++) {
+          var white = Math.random() * 2 - 1;
+          last = (last + 0.02 * white) / 1.02;
+          d[i] = last * 3.2;
+        }
+        var noise = ac.createBufferSource();
+        noise.buffer = buf;
+        noise.loop = true;
+        var bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 380;
+        bp.Q.value = 0.5;
+        var ng = ac.createGain();
+        ng.gain.value = 0.03;
+        var lfo = ac.createOscillator(), lg = ac.createGain();
+        lfo.frequency.value = 0.06;
+        lg.gain.value = 0.012;
+        lfo.connect(lg); lg.connect(ng.gain);
+        noise.connect(bp); bp.connect(ng); ng.connect(master);
+        noise.start(); lfo.start();
+        return true;
       }
-      window.__bgmStart = function () {
+
+      function fade(to, sec) {
+        if (!master || !ac) return;
+        var t = ac.currentTime;
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
+        master.gain.exponentialRampToValueAtTime(Math.max(to, 0.0001), t + sec);
+      }
+
+      function start() {
+        if (started) {
+          if (ac && ac.state === 'suspended') ac.resume();
+          return;
+        }
+        if (!ac && !build()) return;
+        if (ac.state === 'suspended') {
+          var p = ac.resume();
+          if (p && p.catch) p.catch(function () {});
+        }
+        started = true;
         want = true;
+        fade(0.45, 3.5);
+        paint('playing');
+      }
+
+      function pause() {
+        want = false;
+        started = false;
+        try { localStorage.setItem('bgm', 'off'); } catch (e) {}
+        fade(0.0001, 0.8);
+        paint('muted');
+      }
+
+      window.__bgmStart = function () {
         try { localStorage.setItem('bgm', 'on'); } catch (e) {}
         start();
       };
+      window.__bgmPause = pause;
+      window.__bgmInfo = function () {
+        return { state: ac ? ac.state : null, gain: master ? master.gain.value : 0, started: started, want: want };
+      };
+
       b.addEventListener('click', function () {
-        if (a.paused) { want = true; localStorage.setItem('bgm', 'on'); start(); }
-        else { want = false; localStorage.setItem('bgm', 'off'); a.pause(); paint('muted'); }
+        if (want) { pause(); }
+        else {
+          try { localStorage.setItem('bgm', 'on'); } catch (e) {}
+          start();
+        }
       });
-      a.addEventListener('playing', function () { paint('playing'); });
-      a.addEventListener('pause', function () { paint(want ? 'ready' : 'muted'); });
-      a.addEventListener('ended', function () { paint(want ? 'ready' : 'muted'); });
+
       paint(want ? 'ready' : 'muted');
+
+      // أي تفاعل من بعد كيعاود يشغل الصوت إلا كان المتصفح علقو
+      ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+        document.addEventListener(ev, function () {
+          if (want && ac && ac.state === 'suspended') {
+            var p = ac.resume();
+            if (p && p.catch) p.catch(function () {});
+          }
+        }, { passive: true });
+      });
+
       if (want) {
-        // try to start right away (works when the browser allows autoplay)
-        var ap = a.play();
-        if (ap && ap.catch) ap.catch(function () {});
+        // المتصفح كيمنع الصوت قبل أول تفاعل — كنبداوه من أول كليك/لمسة
         var kick = function () {
           ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
             document.removeEventListener(ev, kick);
           });
-          if (want && a.paused) start();
+          if (want && !started && !document.getElementById('intro')) start();
         };
         ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
           document.addEventListener(ev, kick, { passive: true });
@@ -957,12 +1046,6 @@ TEMPLATES = {
         master.gain.linearRampToValueAtTime(soundOn ? .5 : 0, ac.currentTime + 1.5);
         snd.textContent = soundOn ? {{ t.intro_sound_off|tojson }} : {{ t.intro_sound_on|tojson }};
         snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-        var bgm = document.getElementById('bgm');
-        if (bgm) {
-          if (soundOn) {
-            if (window.__bgmStart) { try { window.__bgmStart(); } catch (e) {} }
-          } else { bgm.pause(); }
-        }
       });
 
       /* ---------- lightning ---------- */
@@ -1281,11 +1364,6 @@ def style():
 @app.route("/bg.jpg")
 def bg():
     return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "bg.jpg")
-
-
-@app.route("/theme.mp3")
-def theme_audio():
-    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "theme.mp3")
 
 
 @app.route("/robots.txt")
