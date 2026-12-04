@@ -39,6 +39,7 @@ Dockerfile        ← اختياري (غير لـ Hugging Face)
    - `SECRET_KEY` = كلمة سر طويلة عشوائية (ما تكتبهاش فالكود — خليها `********` فالمشروع)
    - `DISCORD_WEBHOOK` = رابط الـ Webhook (سري، غير فـ Environment)
    - `TEST_DISCORD_KEY` = (اختياري) مفتاح باش تحمي صفحة `/test-discord`
+   - `VAULT_CODE` = (اختياري) كلمة الباب المخفي `/vault`. الافتراضية فالكود، بدّلها إلا بغيتي.
 5. كليكي **Create Web Service** واستنى 2-3 دقايق.
 6. الرابط ديالك كيبان فوق: `https://my-site-xxxx.onrender.com` ✅
 

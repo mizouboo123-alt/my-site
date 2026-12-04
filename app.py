@@ -49,6 +49,9 @@ GHOST_DISCORD_ID = "823213390842953768"
 # فـ Render: Dashboard ← Environment ← Add Environment Variable ← DISCORD_WEBHOOK
 # محلياً: فـ PowerShell دير  $env:DISCORD_WEBHOOK="https://discord.com/api/webhooks/..."
 DISCORD_WEBHOOK = os.environ.get("DISCORD_WEBHOOK", "").strip()
+# 🚪 كلمة الباب المخفي (/vault). الافتراضية هي جواب اللغز: اسم السيرفر + 13
+# تقدر تبدلها من Environment Variable: VAULT_CODE
+VAULT_CODE = os.environ.get("VAULT_CODE", "GHOSTS13").strip().upper()
 
 # رابط الموقع العمومي (كيستعمل فـ sitemap و Open Graph و canonical)
 SITE_URL = os.environ.get("SITE_URL", "https://my-site-iz0h.onrender.com").rstrip("/")
@@ -95,6 +98,28 @@ TEXT = {
         "intro_whisper": ["هل سمعت ذلك؟", "لا تلتفت…", "نحن هنا قبلك", "اسمك مسجّل عندنا", "قريبًا ستراهم", "أحدهم خلفك الآن"],
         "copy_warn": "🚫 الكليك اليمين ممنوع فهاد الموقع",
         "rate": "بزاف من المحاولات. استنى شوية وعاود.",
+        "souls_online": "أرواح حاضرة",
+        "whispers": ["هل سمعت ذلك؟", "لا تلتفت…", "أحدهم خلفك", "13 روح كيتفرجو معاك", "الباب اللي فآخر الصفحة مفتوح", "الموقع كيتنفس", "ما كل باب كيبان، بعضهم كيتفتح"],
+        "secrets_title": "أسرار السيرفر",
+        "secrets_lead": "ما كلشي كيبان فالضو. هادو تفاصيل صغيرة، ولكن غير اللي كيدخل بزاف كيلاحظها.",
+        "secrets": [
+            {"icon": "🕯️", "title": "همسات بعد منتصف الليل", "text": "الروم الصوتي كيتفتح بلا إعلان. اللي كيدخل كيسمع حاجة… وماشي ديما نفس الحاجة."},
+            {"icon": "🗝️", "title": "رتب ما كتظهرش", "text": "كاين رتب مخفية فقائمة الأعضاء. ما كتشوفهاش حتى تلقى الباب الصحيح."},
+            {"icon": "🚪", "title": "الروم 13", "text": "روم كيبان غير للي عرفو الكلمة. المحاولة الغالطة كترجعك للبداية."},
+        ],
+        "secrets_hint": "الباب المخفي كيتسنا فالآخر. المفتاح = اسم السيرفر + عدد الأرواح.",
+        "secrets_btn": "جرّب تفتح الباب",
+        "soul_line": "أنت الروح رقم",
+        "vault_title": "الباب المخفي",
+        "vault_lead": "واحد باب ما كاينش فالخريطة. إلا كنت سمعت الهمسات، راك عارف شنو تدير.",
+        "vault_label": "الكلمة السرية",
+        "vault_ph": "• • • • • • • •",
+        "vault_btn": "افتح الباب",
+        "vault_wrong": "الباب ما تحلش… الكلمة غالطة. عاود سمع الهمسات.",
+        "vault_ok_title": "الروم 13",
+        "vault_ok_text": "كنت متأكد أنك غادي توصل. هاد الروم ماشي للجميع — غير اللي عرفو أن الأبواب كتسمع. مرحبا بيك. 🕯️",
+        "vault_back": "رجع للضو",
+        "vault_rate": "الباب كيتنفس ببطء. استنى شوية وعاود.",
         "services_lead": "هاذي هي الخدمات اللي كنقدمو فالسيرفر وفالموقع.",
         "contact_lead": "عمّر الفورم وغادي توصلنا رسالتك مباشرة فديسكورد.",
         "cta": "اضغط هنا",
@@ -155,6 +180,28 @@ TEXT = {
         "intro_whisper": ["Did you hear that?", "Don't look back…", "We were here first", "Your name is written here", "Soon you'll see them", "Someone is behind you"],
         "copy_warn": "🚫 Right-click is disabled on this site",
         "rate": "Too many attempts. Please wait a bit and try again.",
+        "souls_online": "souls online",
+        "whispers": ["Did you hear that?", "Don't look back…", "Someone is behind you", "13 souls are watching with you", "The door at the end of the page is open", "The site is breathing", "Not every door is seen — some are opened"],
+        "secrets_title": "Server secrets",
+        "secrets_lead": "Not everything shows in the light. Small details only the regulars notice.",
+        "secrets": [
+            {"icon": "🕯️", "title": "Whispers after midnight", "text": "The voice room opens without warning. Whoever enters hears something… and it is not always the same thing."},
+            {"icon": "🗝️", "title": "Roles you cannot see", "text": "Hidden roles sit in the member list. You will not see them until you find the right door."},
+            {"icon": "🚪", "title": "Room 13", "text": "A room that only appears to those who know the word. A wrong attempt sends you back."},
+        ],
+        "secrets_hint": "The hidden door waits at the end. The key = the server name + the number of souls.",
+        "secrets_btn": "Try the door",
+        "soul_line": "You are soul number",
+        "vault_title": "The Hidden Door",
+        "vault_lead": "A door that is not on the map. If you heard the whispers, you know what to do.",
+        "vault_label": "Secret word",
+        "vault_ph": "• • • • • • • •",
+        "vault_btn": "Open the door",
+        "vault_wrong": "The door did not open… wrong word. Listen to the whispers again.",
+        "vault_ok_title": "Room 13",
+        "vault_ok_text": "I knew you would make it. This room is not for everyone — only those who learned that doors can hear. Welcome. 🕯️",
+        "vault_back": "Back to the light",
+        "vault_rate": "The door is breathing slowly. Wait a bit and try again.",
         "services_lead": "These are the things we offer on the server and on this site.",
         "contact_lead": "Fill the form and your message lands straight in our Discord.",
         "cta": "Click here",
@@ -206,6 +253,18 @@ body{
     var(--bg);
   min-height:100vh;
 }
+/* ---------- mystery layer ---------- */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;filter:blur(14px);
+  background:
+    radial-gradient(38% 34% at 18% 28%,rgba(139,157,255,.11),transparent 70%),
+    radial-gradient(34% 30% at 78% 62%,rgba(95,194,201,.09),transparent 70%),
+    radial-gradient(30% 28% at 48% 84%,rgba(224,55,55,.07),transparent 70%);
+  background-size:180% 180%;
+  animation:siteMist 48s ease-in-out infinite alternate}
+@keyframes siteMist{0%{background-position:0% 35%}100%{background-position:100% 65%}}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 38%,transparent 40%,rgba(0,0,0,.52) 100%)}
+main,footer{position:relative;z-index:1}
 a{color:var(--teal)}
 :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 
@@ -240,6 +299,10 @@ nav a:hover::after{transform:scaleX(1)}
 .chips{display:flex;flex-wrap:wrap;gap:.6rem}
 .chip{font-size:.85rem;padding:.24rem .9rem;border-radius:99px;border:1px solid var(--line);
   background:var(--glass);color:var(--muted)}
+.chip-soul{display:inline-flex;align-items:center;gap:.45rem;border-color:rgba(224,55,55,.32);color:#e8a3a7}
+.chip-soul i{width:7px;height:7px;border-radius:50%;background:var(--blood);
+  box-shadow:0 0 10px 2px rgba(224,55,55,.6);animation:soulPulse 2.2s ease-in-out infinite}
+@keyframes soulPulse{50%{opacity:.35;transform:scale(.82)}}
 .lead{max-width:34rem;color:var(--muted);font-size:1.06rem;margin:0 0 1.8rem}
 .actions{display:flex;flex-wrap:wrap;gap:.9rem;margin-bottom:2.2rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font:inherit;font-weight:800;
@@ -289,7 +352,9 @@ a.owner:hover{transform:translateY(-4px);box-shadow:0 0 48px rgba(255,60,60,.45)
 
 /* ---------- sections ---------- */
 .section{max-width:var(--max);margin-inline:auto;padding:6vh 5vw;scroll-margin-top:84px}
-.sec-title{font-family:Cairo,Tajawal,sans-serif;font-size:clamp(1.55rem,3vw,2.25rem);margin:0}
+.sec-title{font-family:Cairo,Tajawal,sans-serif;font-size:clamp(1.55rem,3vw,2.25rem);margin:0;
+  transition:text-shadow .2s,transform .2s}
+.sec-title:hover{text-shadow:2px 0 rgba(224,55,55,.55),-2px 0 rgba(95,194,201,.55);transform:skewX(-1.2deg)}
 .sec-title::after{content:"";display:block;width:70px;height:4px;margin-top:.55rem;border-radius:4px;
   background:linear-gradient(90deg,var(--teal),var(--ghost))}
 .sec-lead{color:var(--muted);max-width:52rem;margin:.9rem 0 2rem}
@@ -303,6 +368,20 @@ a.owner:hover{transform:translateY(-4px);box-shadow:0 0 48px rgba(255,60,60,.45)
 .card .ico{font-size:1.55rem;line-height:1}
 .card h3{margin:.35rem 0 .35rem;font-size:1.08rem}
 .card p{margin:0;color:var(--muted);font-size:.95rem}
+/* ---------- secrets ---------- */
+.secret-grid .card{background:linear-gradient(160deg,rgba(34,12,18,.55),rgba(8,10,18,.62));
+  border-color:rgba(224,55,55,.18)}
+.secret-grid .card::before{background:linear-gradient(90deg,var(--blood),var(--ghost),transparent);opacity:.55}
+.secret-grid .card:hover{border-color:rgba(224,55,55,.45);
+  box-shadow:0 22px 44px -26px rgba(224,55,55,.55)}
+.secret-card .sigil{position:absolute;inset-inline-end:1rem;top:.8rem;color:var(--blood);
+  font-size:1.05rem;opacity:.28;transition:opacity .3s,transform .35s}
+.secret-card:hover .sigil{opacity:.95;transform:rotate(90deg)}
+.secret-door{margin-top:1.5rem;padding:1.5rem 1.2rem;border:1px dashed rgba(224,55,55,.35);
+  border-radius:18px;text-align:center;background:rgba(10,8,14,.35)}
+.soul-line{margin:0;color:#e8a3a7;font-size:.9rem;letter-spacing:.03em}
+.soul-line b{color:var(--blood);font-size:1.15rem;text-shadow:0 0 14px rgba(224,55,55,.65)}
+.secret-hint{color:var(--muted);font-size:.92rem;margin:.5rem auto 1.1rem;max-width:34rem}
 .cta{max-width:var(--max);margin:4vh auto 7vh;padding:2.3rem 1.6rem;border-radius:22px;text-align:center;
   background:linear-gradient(120deg,rgba(95,194,201,.14),rgba(139,157,255,.14));
   border:1px solid rgba(139,157,255,.28)}
@@ -342,6 +421,28 @@ a.owner.admin:hover{box-shadow:0 0 48px rgba(139,157,255,.45),inset 0 0 22px rgb
 .page h1{font-family:Cairo,Tajawal,sans-serif;font-size:clamp(1.8rem,4vw,2.7rem);margin:0 0 .4rem}
 .page .sec-lead{margin-bottom:2rem}
 .page .features{margin-top:1rem}
+/* ---------- vault ---------- */
+.vault{max-width:760px}
+.vault-box{position:relative;text-align:center;padding:2.4rem 1.4rem 2.6rem;border-radius:22px;
+  background:linear-gradient(165deg,rgba(28,10,16,.7),rgba(7,9,16,.85));
+  border:1px solid rgba(224,55,55,.25);
+  box-shadow:0 0 60px -30px rgba(224,55,55,.55),inset 0 0 40px rgba(0,0,0,.5);overflow:hidden}
+.vault-box::before{content:"";position:absolute;inset:-40% -10% auto;height:70%;
+  background:radial-gradient(circle,rgba(224,55,55,.14),transparent 65%);pointer-events:none}
+.vault-sigil{font-size:3rem;line-height:1;filter:drop-shadow(0 0 18px rgba(224,55,55,.55));
+  animation:float 5s ease-in-out infinite}
+.vault-box h1{margin:.6rem 0 .3rem}
+.vault-box .sec-lead{margin:.6rem auto 1.4rem;max-width:30rem}
+.vault-form{max-width:22rem;margin:0 auto;text-align:start}
+.vault-form .btn{justify-self:stretch}
+.vault-open{position:relative;margin-top:.5rem}
+.vault-eye{font-size:2.6rem;line-height:1;filter:drop-shadow(0 0 18px rgba(224,55,55,.7));
+  animation:vaultGlow 3s ease-in-out infinite}
+@keyframes vaultGlow{50%{opacity:.55;transform:scale(.92)}}
+.vault-open h2{font-family:Cairo,Tajawal,sans-serif;margin:.6rem 0 .3rem}
+.vault-open p{color:var(--muted);max-width:32rem;margin:.4rem auto 1.3rem}
+.vault-back{display:inline-block;margin-top:1rem;color:var(--muted);font-size:.9rem;text-decoration:none}
+.vault-back:hover{color:var(--teal)}
 form{display:grid;gap:1rem;max-width:34rem}
 label{display:grid;gap:.35rem;font-weight:600}
 input,textarea{font:inherit;padding:.7rem .9rem;border:1px solid var(--line);border-radius:12px;
@@ -361,6 +462,8 @@ footer{margin-top:5vh;border-top:1px solid var(--line);background:rgba(6,9,15,.6
 .foot a.btn{display:inline-flex;color:#06121a;padding:.5rem 1.15rem}
 .foot a:hover{color:var(--teal)}
 .copy{border-top:1px solid var(--line);padding:.9rem 5vw;text-align:center;color:var(--muted);font-size:.85rem}
+.copy a{color:var(--blood);text-decoration:none;opacity:.5;transition:opacity .2s,text-shadow .2s}
+.copy a:hover{opacity:1;text-shadow:0 0 12px rgba(224,55,55,.8)}
 
 .soundbtn{position:fixed;inset-inline-end:1rem;bottom:1rem;z-index:80;width:3.1rem;height:3.1rem;border-radius:50%;
   border:1px solid rgba(139,157,255,.45);background:rgba(10,14,24,.82);backdrop-filter:blur(10px);
@@ -369,6 +472,13 @@ footer{margin-top:5vh;border-top:1px solid var(--line);background:rgba(6,9,15,.6
 .soundbtn:hover{transform:scale(1.07);border-color:var(--teal)}
 .soundbtn[data-state="ready"]{animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(139,157,255,.12)}}
+
+.whisper-site{position:fixed;left:50%;bottom:1.15rem;transform:translate(-50%,10px);z-index:70;
+  max-width:78vw;text-align:center;font-size:.82rem;letter-spacing:.06em;color:rgba(232,163,167,.85);
+  text-shadow:0 0 14px rgba(224,55,55,.45);pointer-events:none;opacity:0;
+  transition:opacity 1.2s ease,transform 1.2s ease}
+.whisper-site.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:520px){.whisper-site{bottom:4.7rem;font-size:.75rem;max-width:86vw}}
 
 /* ---------- intro (cinematic) ---------- */
 .intro{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:crosshair;color:#e9eef0;
@@ -546,7 +656,7 @@ TEMPLATES = {
   <title>{% block title %}{{ t.name }} · {{ t.badge1 }}{% endblock %}</title>
   <meta name="description" content="{{ t.desc }}">
   <meta name="keywords" content="{{ t.keywords }}">
-  <meta name="robots" content="index, follow">
+  {% block robots %}<meta name="robots" content="index, follow">{% endblock %}
   <link rel="canonical" href="{{ site_url }}{{ request.path }}">
   {% if google_verification %}<meta name="google-site-verification" content="{{ google_verification }}">{% endif %}
   <meta property="og:type" content="website">
@@ -646,7 +756,7 @@ TEMPLATES = {
         <a class="btn small" href="{{ discord }}" target="_blank" rel="noopener noreferrer">{{ t.join }}</a>
       </div>
     </div>
-    <div class="copy">© {{ t.name }} · {{ t.footer_small }}</div>
+    <div class="copy">© {{ t.name }} · {{ t.footer_small }} · <a class="vault-link" href="{{ url_for('vault') }}" title="{{ t.vault_title }}" aria-label="{{ t.vault_title }}">✦</a></div>
   </footer>
   <script>
     (function () {
@@ -710,6 +820,25 @@ TEMPLATES = {
       document.addEventListener('dragstart', function (e) {
         if (e.target.closest('img')) e.preventDefault();
       });
+    })();
+  </script>
+  <div class="whisper-site" id="siteWhisper" aria-live="off"></div>
+  <script>
+    (function () {
+      var el = document.getElementById('siteWhisper');
+      if (!el) return;
+      var lines = {{ t.whispers|tojson }};
+      if (!lines || !lines.length) return;
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var i = 0;
+      function show() {
+        el.textContent = lines[i++ % lines.length];
+        el.classList.add('on');
+        window.setTimeout(function () { el.classList.remove('on'); }, 4300);
+        window.setTimeout(show, 13000 + Math.random() * 14000);
+      }
+      if (calm) { el.textContent = lines[0]; el.classList.add('on'); return; }
+      window.setTimeout(show, 8000);
     })();
   </script>
   <button class="soundbtn" id="soundbtn" type="button" data-state="ready" aria-pressed="false" aria-label="{{ t.sound_on }}" title="{{ t.sound_on }}"><span aria-hidden="true">🔈</span></button>
@@ -1140,6 +1269,7 @@ TEMPLATES = {
     <div class="chips">
       <span class="chip">🟣 {{ t.badge1 }}</span>
       <span class="chip">🌍 {{ t.badge2 }}</span>
+      <span class="chip chip-soul"><i aria-hidden="true"></i> {{ t.souls_online }}: 13</span>
     </div>
     <h1>{{ t.tagline }}</h1>
     <p class="lead">{{ t.hero_p }}</p>
@@ -1190,6 +1320,26 @@ TEMPLATES = {
       <p>{{ s.text }}</p>
     </article>
     {% endfor %}
+  </div>
+</section>
+
+<section class="section secrets reveal" id="secrets">
+  <h2 class="sec-title">{{ t.secrets_title }}</h2>
+  <p class="sec-lead">{{ t.secrets_lead }}</p>
+  <div class="features secret-grid">
+    {% for s in t.secrets %}
+    <article class="card secret-card">
+      <div class="ico" aria-hidden="true">{{ s.icon }}</div>
+      <h3>{{ s.title }}</h3>
+      <p>{{ s.text }}</p>
+      <span class="sigil" aria-hidden="true">✦</span>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="secret-door">
+    <p class="soul-line">👁️ {{ t.soul_line }} <b>13</b></p>
+    <p class="secret-hint">{{ t.secrets_hint }}</p>
+    <a class="btn ghost" href="{{ url_for('vault') }}">🚪 {{ t.secrets_btn }}</a>
   </div>
 </section>
 
@@ -1267,6 +1417,40 @@ TEMPLATES = {
   </div>
 </section>
 {% endblock %}""",
+    "vault.html": r"""{% extends "base.html" %}
+{% block title %}{{ t.vault_title }} · {{ t.name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<section class="page vault">
+  <div class="vault-box">
+    {% if unlocked %}
+    <div class="vault-open">
+      <div class="vault-eye" aria-hidden="true">👁️</div>
+      <h2>{{ t.vault_ok_title }}</h2>
+      <p>{{ t.vault_ok_text }}</p>
+      <a class="btn" href="{{ discord }}" target="_blank" rel="noopener noreferrer">{{ t.join }} ↗</a>
+      <br>
+      <a class="vault-back" href="{{ url_for('home') }}">← {{ t.vault_back }}</a>
+    </div>
+    {% else %}
+    <div class="vault-sigil" aria-hidden="true">🚪</div>
+    <h1>{{ t.vault_title }}</h1>
+    <p class="sec-lead">{{ t.vault_lead }}</p>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<p class="flash {{ cat }}">{{ m }}</p>{% endfor %}
+    {% endwith %}
+    <form class="vault-form" method="post" autocomplete="off">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label>{{ t.vault_label }}
+        <input name="code" required maxlength="40" placeholder="{{ t.vault_ph }}" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <button class="btn" type="submit">🔓 {{ t.vault_btn }}</button>
+    </form>
+    <a class="vault-back" href="{{ url_for('home') }}">← {{ t.vault_back }}</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}""",
 }
 
 app.jinja_loader = DictLoader(TEMPLATES)
@@ -1336,9 +1520,9 @@ def security_headers(resp):
     )
     if request.is_secure or SITE_URL.startswith("https://"):
         resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-    if request.path in ("/contact", "/test-discord"):
+    if request.path in ("/contact", "/test-discord", "/vault"):
         resp.headers["Cache-Control"] = "no-store"
-    if request.path == "/test-discord":
+    if request.path in ("/test-discord", "/vault"):
         resp.headers["X-Robots-Tag"] = "noindex, nofollow"
     resp.headers["Server"] = "GHOSTS"
     return resp
@@ -1457,6 +1641,26 @@ def test_discord():
     ok, info = send_to_discord("✅ تجربة من الموقع: إذا شفت هذه الرسالة، كلش يخدم.")
     mark = "✅" if ok else "❌"
     return Response(f"{mark} {info}", mimetype="text/plain; charset=utf-8")
+
+
+@app.route("/vault", methods=["GET", "POST"])
+def vault():
+    """الباب المخفي: كلمة سرية واحدة، بلا ما تبان فالخريطة."""
+    t = TEXT[current_lang()]
+    if request.method == "POST":
+        if not csrf_ok():
+            flash(t["err"], "error")
+            return redirect(url_for("vault"))
+        if too_many("vault:" + client_ip(), limit=5, window=300):
+            flash(t["vault_rate"], "error")
+            return redirect(url_for("vault"))
+        guess = "".join(request.form.get("code", "").split()).upper()
+        if guess and hmac.compare_digest(guess, VAULT_CODE):
+            session["vault"] = True
+            return redirect(url_for("vault"))
+        flash(t["vault_wrong"], "error")
+        return redirect(url_for("vault"))
+    return render_template("vault.html", unlocked=bool(session.get("vault")))
 
 
 @app.route("/contact", methods=["GET", "POST"])
