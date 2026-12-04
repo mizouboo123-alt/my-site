@@ -111,13 +111,19 @@ TEXT = {
         "secrets_btn": "جرّب تفتح الباب",
         "soul_line": "أنت الروح رقم",
         "vault_title": "الباب المخفي",
-        "vault_lead": "واحد باب ما كاينش فالخريطة. إلا كنت سمعت الهمسات، راك عارف شنو تدير.",
+        "vault_lead": "واحد باب ما كاينش فالخريطة. إلا كنت سمعت الهمسات، راك عارف شنو تدير. كتب اسمك فديسكورد باش تاخد رتبة الروم 13.",
         "vault_label": "الكلمة السرية",
+        "vault_name": "اسمك فديسكورد",
+        "vault_name_ph": "باش نعطيوك رتبة الروم 13",
         "vault_ph": "• • • • • • • •",
         "vault_btn": "افتح الباب",
         "vault_wrong": "الباب ما تحلش… الكلمة غالطة. عاود سمع الهمسات.",
         "vault_ok_title": "الروم 13",
         "vault_ok_text": "كنت متأكد أنك غادي توصل. هاد الروم ماشي للجميع — غير اللي عرفو أن الأبواب كتسمع. مرحبا بيك. 🕯️",
+        "vault_unlocked_hi": "مرحبا بيك،",
+        "vault_role_note": "طلب الرتبة ديالك وصل للأدمن. إلا تأخرت، نادي فالسيرفر.",
+        "vault_notify": "🚪 الباب المخفي تحل",
+        "vault_no_name": "بدون اسم",
         "vault_back": "رجع للضو",
         "vault_rate": "الباب كيتنفس ببطء. استنى شوية وعاود.",
         "services_lead": "هاذي هي الخدمات اللي كنقدمو فالسيرفر وفالموقع.",
@@ -193,13 +199,19 @@ TEXT = {
         "secrets_btn": "Try the door",
         "soul_line": "You are soul number",
         "vault_title": "The Hidden Door",
-        "vault_lead": "A door that is not on the map. If you heard the whispers, you know what to do.",
+        "vault_lead": "A door that is not on the map. If you heard the whispers, you know what to do. Write your Discord name so you can receive the Room 13 role.",
         "vault_label": "Secret word",
+        "vault_name": "Your Discord name",
+        "vault_name_ph": "So we can give you the Room 13 role",
         "vault_ph": "• • • • • • • •",
         "vault_btn": "Open the door",
         "vault_wrong": "The door did not open… wrong word. Listen to the whispers again.",
         "vault_ok_title": "Room 13",
         "vault_ok_text": "I knew you would make it. This room is not for everyone — only those who learned that doors can hear. Welcome. 🕯️",
+        "vault_unlocked_hi": "Welcome,",
+        "vault_role_note": "Your role request reached the admin. If it is late, ping us on the server.",
+        "vault_notify": "🚪 The hidden door opened",
+        "vault_no_name": "no name",
         "vault_back": "Back to the light",
         "vault_rate": "The door is breathing slowly. Wait a bit and try again.",
         "services_lead": "These are the things we offer on the server and on this site.",
@@ -441,6 +453,11 @@ a.owner.admin:hover{box-shadow:0 0 48px rgba(139,157,255,.45),inset 0 0 22px rgb
 @keyframes vaultGlow{50%{opacity:.55;transform:scale(.92)}}
 .vault-open h2{font-family:Cairo,Tajawal,sans-serif;margin:.6rem 0 .3rem}
 .vault-open p{color:var(--muted);max-width:32rem;margin:.4rem auto 1.3rem}
+.vault-hi{margin:.2rem 0 .5rem!important;font-size:1.02rem}
+.vault-hi b{color:var(--ink)}
+.vault-open .vault-role{display:inline-block;margin:.1rem auto 1.3rem!important;padding:.4rem 1rem;
+  border-radius:99px;background:rgba(224,55,55,.10);border:1px solid rgba(224,55,55,.28);
+  color:#e8a3a7;font-size:.86rem;max-width:none}
 .vault-back{display:inline-block;margin-top:1rem;color:var(--muted);font-size:.9rem;text-decoration:none}
 .vault-back:hover{color:var(--teal)}
 form{display:grid;gap:1rem;max-width:34rem}
@@ -1427,7 +1444,9 @@ TEMPLATES = {
     <div class="vault-open">
       <div class="vault-eye" aria-hidden="true">👁️</div>
       <h2>{{ t.vault_ok_title }}</h2>
+      <p class="vault-hi">{{ t.vault_unlocked_hi }} <b>{{ vault_name }}</b></p>
       <p>{{ t.vault_ok_text }}</p>
+      <p class="vault-role">🎖️ {{ t.vault_role_note }}</p>
       <a class="btn" href="{{ discord }}" target="_blank" rel="noopener noreferrer">{{ t.join }} ↗</a>
       <br>
       <a class="vault-back" href="{{ url_for('home') }}">← {{ t.vault_back }}</a>
@@ -1441,6 +1460,9 @@ TEMPLATES = {
     {% endwith %}
     <form class="vault-form" method="post" autocomplete="off">
       <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label>{{ t.vault_name }}
+        <input name="name" required maxlength="80" placeholder="{{ t.vault_name_ph }}" autocomplete="nickname" spellcheck="false" value="{{ try_name }}">
+      </label>
       <label>{{ t.vault_label }}
         <input name="code" required maxlength="40" placeholder="{{ t.vault_ph }}" autocomplete="off" autocapitalize="characters" spellcheck="false">
       </label>
@@ -1630,6 +1652,23 @@ def deliver(name, message):
     print("[ديسكورد]", info, flush=True)
 
 
+def notify_vault(name):
+    """كيصيفط اسم اللي حل الباب للويب هوك باش الأدمن يعطيه رتبة الروم 13."""
+    when = f"{datetime.now():%Y-%m-%d %H:%M}"
+    msg = ("🚪 **الباب المخفي تحل**\n"
+           f"👤 الاسم فديسكورد: **{name}**\n"
+           f"🕒 {when}\n"
+           "🎖️ عطيه رتبة الروم 13")
+    print(f"[vault] opened by {name}", flush=True)
+    try:
+        with open("messages.txt", "a", encoding="utf-8") as f:
+            f.write(f"{when} | VAULT | {name}\n")
+    except OSError:
+        pass
+    ok, info = send_to_discord(msg)
+    print("[ديسكورد]", info, flush=True)
+
+
 @app.route("/test-discord")
 def test_discord():
     """افتح /test-discord في المتصفح باش تعرف واش ديسكورد يخدم."""
@@ -1655,12 +1694,20 @@ def vault():
             flash(t["vault_rate"], "error")
             return redirect(url_for("vault"))
         guess = "".join(request.form.get("code", "").split()).upper()
+        name = " ".join(request.form.get("name", "").replace("\x00", "").split())[:80]
         if guess and hmac.compare_digest(guess.encode("utf-8"), VAULT_CODE.encode("utf-8")):
             session["vault"] = True
+            session["vault_name"] = name or t["vault_no_name"]
+            # إشعار الويب هوك: مرة كل 10 دقايق لكل IP باش ما يتعمروش الرسائل
+            if not too_many("vaultnotify:" + client_ip(), limit=3, window=600):
+                notify_vault(session["vault_name"])
             return redirect(url_for("vault"))
         flash(t["vault_wrong"], "error")
+        session["vault_try_name"] = name
         return redirect(url_for("vault"))
-    return render_template("vault.html", unlocked=bool(session.get("vault")))
+    return render_template("vault.html", unlocked=bool(session.get("vault")),
+                           vault_name=session.get("vault_name", ""),
+                           try_name=session.pop("vault_try_name", ""))
 
 
 @app.route("/contact", methods=["GET", "POST"])
