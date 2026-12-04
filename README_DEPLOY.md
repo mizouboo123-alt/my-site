@@ -36,7 +36,9 @@ Dockerfile        ← اختياري (غير لـ Hugging Face)
    - **Start Command**: `gunicorn app:app --bind 0.0.0.0:$PORT`
    - **Instance Type**: `Free`
 4. فـ **Environment Variables** زيد:
-   - `SECRET_KEY` = أي كلمة سر طويلة (مثال: `ghosts-2026-x9k2pq`)
+   - `SECRET_KEY` = كلمة سر طويلة عشوائية (ما تكتبهاش فالكود — خليها `********` فالمشروع)
+   - `DISCORD_WEBHOOK` = رابط الـ Webhook (سري، غير فـ Environment)
+   - `TEST_DISCORD_KEY` = (اختياري) مفتاح باش تحمي صفحة `/test-discord`
 5. كليكي **Create Web Service** واستنى 2-3 دقايق.
 6. الرابط ديالك كيبان فوق: `https://my-site-xxxx.onrender.com` ✅
 
@@ -100,3 +102,19 @@ Dockerfile        ← اختياري (غير لـ Hugging Face)
 - `https://الرابط ديالك/test-discord` ← تجربة الديسكورد
 
 من بعد ما يخدم، تقدر تسجل الموقع فـ **Google Search Console** باش يتبان فالبحث ديال جوجل.
+
+---
+
+## 🛡️ الحماية اللي مضافة فالموقع
+
+- **الأسرار مخفية**: `SECRET_KEY` و`DISCORD_WEBHOOK` كيتقرو غير من Environment Variables، وفالكود كتبان `********`.
+- **CSRF**: الفورم ديال «اتصل بنا» فيه رمز سري، وأي إرسال بلا رمز كيترفض.
+- **فخ البوتات**: خانة مخفية (`website`) إلا تعمّرت كيتبلوكا الإرسال بصمت.
+- **حد الإرسال**: 4 رسائل كل 10 دقايق لكل IP، وصفحة `/test-discord` مرة كل دقيقة.
+- **مانعات XSS/Clickjacking**: Security Headers (CSP, X-Frame-Options, nosniff, Referrer-Policy...).
+- **كوكي محمي**: HttpOnly + SameSite + Secure على Render.
+- **منع الكليك اليمين**: قائمة المتصفح ممنوعة فالصفحات (ماعدا خانة الكتابة باش تقدر تلصق).
+- **حد حجم الطلب**: 32KB باش ما يتبعتش payload كبير.
+
+> ⚠️ الحماية فالمتصفح (منع الكليك اليمين) كتوقف الزوار العاديين، ولكن أي واحد عندو خبرة يقدر يتجاوزها. الحماية الحقيقية هي اللي فالخادم (CSRF + rate limit + headers).
+

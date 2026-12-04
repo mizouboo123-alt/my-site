@@ -5,11 +5,36 @@
 from flask import (Flask, send_from_directory, render_template, request, redirect, url_for,
                    flash, Response, session)
 from jinja2 import DictLoader
-import os, json, urllib.request, urllib.error
+from werkzeug.middleware.proxy_fix import ProxyFix
+import os, json, urllib.request, urllib.error, hmac, secrets, threading, time, sys
 from datetime import datetime
 
+# باش الطباعة بالعربية ما تطيحش فـ Windows (cp1252)
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "غيّر-هذا-المفتاح")
+# 🔒 كل الأسرار كتقرا من Environment Variables فقط.
+# فالكود ما كيبانش حتى سر: غير ********
+_secret = os.environ.get("SECRET_KEY", "").strip()
+if not _secret:
+    _secret = secrets.token_hex(32)
+    print("WARNING: SECRET_KEY is not set - using a temporary key. Set it in Render > Environment.", flush=True)
+app.secret_key = _secret
+
+# خلف Render (proxy) باش نعرفو الـ HTTPS والـ IP الحقيقي ديال الزائر
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    # Secure cookie غير ملي كتكون النسخة على HTTPS (Render)
+    SESSION_COOKIE_SECURE=os.environ.get("RENDER", "").lower() == "true",
+    MAX_CONTENT_LENGTH=32 * 1024,
+    PREFERRED_URL_SCHEME="https",
+)
 
 # ---------------- إعدادات تقدر تبدلها ----------------
 DISCORD_INVITE = "https://discord.gg/KXG6T8kUY"
@@ -68,6 +93,8 @@ TEXT = {
         "intro_sound_off": "🔊 أوقف الصوت",
         "intro_join": "انضم إلى الأرواح",
         "intro_whisper": ["هل سمعت ذلك؟", "لا تلتفت…", "نحن هنا قبلك", "اسمك مسجّل عندنا", "قريبًا ستراهم", "أحدهم خلفك الآن"],
+        "copy_warn": "🚫 الكليك اليمين ممنوع فهاد الموقع",
+        "rate": "بزاف من المحاولات. استنى شوية وعاود.",
         "services_lead": "هاذي هي الخدمات اللي كنقدمو فالسيرفر وفالموقع.",
         "contact_lead": "عمّر الفورم وغادي توصلنا رسالتك مباشرة فديسكورد.",
         "cta": "اضغط هنا",
@@ -126,6 +153,8 @@ TEXT = {
         "intro_sound_off": "🔊 Mute sound",
         "intro_join": "Join the ghosts",
         "intro_whisper": ["Did you hear that?", "Don't look back…", "We were here first", "Your name is written here", "Soon you'll see them", "Someone is behind you"],
+        "copy_warn": "🚫 Right-click is disabled on this site",
+        "rate": "Too many attempts. Please wait a bit and try again.",
         "services_lead": "These are the things we offer on the server and on this site.",
         "contact_lead": "Fill the form and your message lands straight in our Discord.",
         "cta": "Click here",
@@ -644,6 +673,45 @@ TEMPLATES = {
       items.forEach(function (el) { io.observe(el); });
     })();
   </script>
+  <script>
+    (function () {
+      var msg = {{ t.copy_warn|tojson }};
+      var tip = null, timer = null;
+      function toast() {
+        if (!tip) {
+          tip = document.createElement('div');
+          tip.setAttribute('role', 'status');
+          tip.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);' +
+            'z-index:9999;background:rgba(10,12,20,.95);color:#e9eef0;' +
+            'border:1px solid rgba(159,214,230,.35);box-shadow:0 0 30px rgba(159,214,230,.18);' +
+            'padding:10px 18px;border-radius:99px;font:500 14px/1.4 Tajawal,Tahoma,sans-serif;' +
+            'opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center;' +
+            'max-width:90vw';
+          document.body.appendChild(tip);
+        }
+        tip.textContent = msg;
+        requestAnimationFrame(function () {
+          tip.style.opacity = '1';
+          tip.style.transform = 'translate(-50%,0)';
+        });
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          tip.style.opacity = '0';
+          tip.style.transform = 'translate(-50%,20px)';
+        }, 1700);
+      }
+      // منع الكليك اليمين (قائمة المتصفح) — ماعدا فخانات الكتابة باش الناس تقدر تلصق
+      document.addEventListener('contextmenu', function (e) {
+        if (e.target.closest('input,textarea')) return;
+        e.preventDefault();
+        toast();
+      });
+      // منع سحب الصور
+      document.addEventListener('dragstart', function (e) {
+        if (e.target.closest('img')) e.preventDefault();
+      });
+    })();
+  </script>
   <audio id="bgm" preload="none" playsinline>
     <source src="{{ url_for('theme_audio') }}" type="audio/mpeg">
   </audio>
@@ -1082,7 +1150,11 @@ TEMPLATES = {
       {% with msgs = get_flashed_messages(with_categories=true) %}
         {% for cat, m in msgs %}<p class="flash {{ cat }}">{{ m }}</p>{% endfor %}
       {% endwith %}
-      <form method="post">
+      <form method="post" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <div style="position:absolute;left:-9999px;top:-9999px" aria-hidden="true">
+          <label>Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
         <label>{{ t.f_name }} <input name="name" required autocomplete="name" maxlength="80"></label>
         <label>{{ t.f_message }} <textarea name="message" rows="5" required maxlength="1500"></textarea></label>
         <button class="btn" type="submit">{{ t.send }}</button>
@@ -1122,6 +1194,73 @@ def current_lang():
     return lang if lang in TEXT else "ar"
 
 
+def csrf_token():
+    tok = session.get("_csrf")
+    if not tok:
+        tok = secrets.token_urlsafe(32)
+        session["_csrf"] = tok
+    return tok
+
+
+def csrf_ok():
+    sent = request.form.get("csrf", "")
+    tok = session.get("_csrf", "")
+    return bool(tok) and bool(sent) and hmac.compare_digest(sent, tok)
+
+
+# ---- حماية بسيطة من الإسبام (فالذاكرة، كافية لموقع صغير) ----
+_hits = {}
+_hits_lock = threading.Lock()
+
+
+def too_many(key, limit=4, window=600):
+    now = time.time()
+    with _hits_lock:
+        if len(_hits) > 5000:
+            for k in [k for k, v in _hits.items() if not v or now - v[-1] > window]:
+                _hits.pop(k, None)
+        recent = [t for t in _hits.get(key, []) if now - t < window]
+        if len(recent) >= limit:
+            _hits[key] = recent
+            return True
+        recent.append(now)
+        _hits[key] = recent
+    return False
+
+
+def client_ip():
+    return (request.remote_addr or "unknown").strip()
+
+
+@app.after_request
+def security_headers(resp):
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("Permissions-Policy", "geolocation=(), camera=(), microphone=(), payment=()")
+    resp.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    resp.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
+    resp.headers.setdefault("X-XSS-Protection", "0")
+    resp.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; "
+        "img-src 'self' data:; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "script-src 'self' 'unsafe-inline'; "
+        "media-src 'self'; connect-src 'self'; "
+        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    )
+    if request.is_secure or SITE_URL.startswith("https://"):
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if request.path in ("/contact", "/test-discord"):
+        resp.headers["Cache-Control"] = "no-store"
+    if request.path == "/test-discord":
+        resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    resp.headers["Server"] = "GHOSTS"
+    return resp
+
+
 @app.context_processor
 def inject():
     lang = current_lang()
@@ -1129,7 +1268,7 @@ def inject():
     admin_link = f"https://discord.com/users/{ADMIN_DISCORD_ID.strip()}" if ADMIN_DISCORD_ID.strip() else ""
     ghost_link = f"https://discord.com/users/{GHOST_DISCORD_ID.strip()}" if GHOST_DISCORD_ID.strip() else ""
     return {"t": TEXT[lang], "lang": lang, "discord": DISCORD_INVITE, "owner_link": owner_link, "admin_link": admin_link, "ghost_link": ghost_link,
-            "site_url": SITE_URL, "google_verification": GOOGLE_SITE_VERIFICATION,
+            "site_url": SITE_URL, "google_verification": GOOGLE_SITE_VERIFICATION, "csrf_token": csrf_token(),
             "discord_logo": DISCORD_LOGO, "avatar": AVATAR, "admin_avatar": ADMIN_AVATAR,
             "ghost_avatar": GHOST_AVATAR}
 
@@ -1188,26 +1327,33 @@ def services():
 
 
 def send_to_discord(text):
-    """يرجع (نجح؟، شرح) بلا ما يظهر الرابط"""
+    """يرجع (نجح؟، شرح) بلا ما يظهر الرابط ولا أي سر."""
     url = DISCORD_WEBHOOK.strip().strip('"').strip("'")
     if not url:
-        return False, "ما كانش رابط Webhook في الملف (السطر فارغ)."
-    if not url.startswith("https://discord"):
-        return False, "الرابط ما يبدأش بـ https://discord.com/api/webhooks/ ... راجع النسخ."
+        return False, "ما كانش رابط Webhook مضبوط فـ Environment Variables."
+    if not (url.startswith("https://discord.com/api/webhooks/")
+            or url.startswith("https://discordapp.com/api/webhooks/")):
+        return False, "رابط الـ Webhook غير صالح. راجع الإعدادات."
     try:
-        body = json.dumps({"content": text[:1900]}).encode()
+        body = json.dumps({
+            "content": text[:1900],
+            # باش حتى واحد ما يتعمل منشن @everyone/@here عبر الفورم
+            "allowed_mentions": {"parse": []},
+        }).encode()
         req = urllib.request.Request(
             url, data=body,
             headers={"Content-Type": "application/json", "User-Agent": "MySiteBot/1.0"})
         r = urllib.request.urlopen(req, timeout=10)
         return True, f"نجح الإرسال (الكود {r.status})."
     except urllib.error.HTTPError as e:
+        print(f"[webhook] HTTP {e.code}", flush=True)
         hints = {404: "الـ Webhook ممسوح أو الرابط غلط، اخلق واحد جديد.",
                  401: "الرابط ناقص أو فيه غلط، انسخو من جديد بزر Copy Webhook URL.",
                  403: "ديسكورد رفض الطلب.", 429: "بعثت بزاف، استنى شوية."}
-        return False, f"ديسكورد رد بخطأ {e.code}. " + hints.get(e.code, "")
-    except Exception as e:
-        return False, f"ما قدرش يوصل لديسكورد: {e}. تأكد من الإنترنت، وجرّب VPN أو بيانات الهاتف."
+        return False, hints.get(e.code, "ديسكورد رفض الطلب دابا.")
+    except Exception:
+        print("[webhook] connection failed", flush=True)
+        return False, "ما قدرناش نوصلو لديسكورد دابا. جرّب من بعد."
 
 
 def deliver(name, message):
@@ -1224,7 +1370,12 @@ def deliver(name, message):
 
 @app.route("/test-discord")
 def test_discord():
-    """افتح /test-discord في المتصفح باش تعرف واش ديسكورد يخدم"""
+    """افتح /test-discord في المتصفح باش تعرف واش ديسكورد يخدم."""
+    key = os.environ.get("TEST_DISCORD_KEY", "").strip()
+    if key and not hmac.compare_digest(request.args.get("key", ""), key):
+        return Response("404 Not Found", status=404, mimetype="text/plain; charset=utf-8")
+    if too_many("test:" + client_ip(), limit=1, window=60):
+        return Response("⏳ استنى شوية وعاود.", mimetype="text/plain; charset=utf-8")
     ok, info = send_to_discord("✅ تجربة من الموقع: إذا شفت هذه الرسالة، كلش يخدم.")
     mark = "✅" if ok else "❌"
     return Response(f"{mark} {info}", mimetype="text/plain; charset=utf-8")
@@ -1234,12 +1385,25 @@ def test_discord():
 def contact():
     t = TEXT[current_lang()]
     if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        message = request.form.get("message", "").strip()
+        # 1) فخ للبوتات: الخانة المخفية خاصها تبقى فارغة
+        if request.form.get("website", ""):
+            return redirect(url_for("contact"))
+        # 2) رمز CSRF (ضد الفورمات المزورة)
+        if not csrf_ok():
+            flash(t["err"], "error")
+            return redirect(url_for("contact"))
+        # 3) حد للإرسال باش ما يتعمروش الرسائل
+        if too_many("contact:" + client_ip(), limit=4, window=600):
+            flash(t["rate"], "error")
+            return redirect(url_for("contact"))
+
+        name = " ".join(request.form.get("name", "").replace("\x00", "").split())[:80]
+        message = request.form.get("message", "").replace("\x00", "").strip()[:1500]
         if not name or not message:
             flash(t["err"], "error")
         else:
             deliver(name, message)
+            session.pop("_csrf", None)
             flash(t["ok"], "ok")
             return redirect(url_for("contact"))
     return render_template("contact.html")
