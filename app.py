@@ -1655,7 +1655,7 @@ def vault():
             flash(t["vault_rate"], "error")
             return redirect(url_for("vault"))
         guess = "".join(request.form.get("code", "").split()).upper()
-        if guess and hmac.compare_digest(guess, VAULT_CODE):
+        if guess and hmac.compare_digest(guess.encode("utf-8"), VAULT_CODE.encode("utf-8")):
             session["vault"] = True
             return redirect(url_for("vault"))
         flash(t["vault_wrong"], "error")
