@@ -202,7 +202,7 @@ body{
     radial-gradient(900px 520px at 12% -8%,rgba(95,194,201,.18),transparent 60%),
     radial-gradient(760px 480px at 92% 4%,rgba(139,157,255,.16),transparent 62%),
     radial-gradient(720px 520px at 50% 108%,rgba(224,55,55,.14),transparent 60%),
-    linear-gradient(rgba(6,9,15,.82),rgba(6,9,15,.93)),url('/bg.gif') center/cover fixed no-repeat,
+    linear-gradient(rgba(6,9,15,.72),rgba(6,9,15,.9)),url('/bg.jpg') center/cover fixed no-repeat,
     var(--bg);
   min-height:100vh;
 }
@@ -1278,9 +1278,9 @@ def style():
     return Response(CSS, mimetype="text/css")
 
 
-@app.route("/bg.gif")
+@app.route("/bg.jpg")
 def bg():
-    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "bg.gif")
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "bg.jpg")
 
 
 @app.route("/theme.mp3")
