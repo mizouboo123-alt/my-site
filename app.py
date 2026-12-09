@@ -966,7 +966,8 @@ footer{margin-top:4vh;border-top:1px solid var(--line);background:rgba(2,6,4,.88
 .soundbtn[data-state="ready"]{animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(125,255,178,.10)}}
 .whisper-site{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;color:#ffb1a9;
-  text-shadow:0 0 14px rgba(255,77,77,.4);bottom:1rem}
+  text-shadow:0 0 14px rgba(255,77,77,.4);bottom:1rem;padding:.34rem .72rem;
+  background:rgba(3,8,5,.88);border:1px solid rgba(255,77,77,.28);white-space:nowrap}
 .whisper-site::before{content:"[INTERCOM] ";color:var(--blood);opacity:.8}
 
 /* osd extras */
