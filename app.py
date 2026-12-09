@@ -817,6 +817,47 @@ nav a.langbtn b{font-size:.5rem}
   opacity:.05;filter:blur(1px);pointer-events:none;z-index:1;animation:float 9s ease-in-out infinite}
 .hero .boo{display:none}
 
+/* satellite link: globe + orbiting satellite */
+.feed-side{display:flex;flex-direction:column;align-items:center;gap:1.2rem;min-width:0}
+.satlink{position:relative;width:min(100%,15rem);aspect-ratio:1;margin-top:.2rem;
+  font-family:var(--mono);color:var(--ghost)}
+.satlink .globe{position:absolute;left:14%;top:18%;width:72%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 33% 27%,#12503a,#061a12 62%,#020a07 100%);
+  box-shadow:inset 0 0 44px rgba(0,0,0,.85),0 0 0 1px rgba(125,255,178,.22),
+    0 0 34px -12px rgba(125,255,178,.55)}
+.satlink .map{position:absolute;top:0;left:0;width:200%;height:100%;color:rgba(125,255,178,.42);
+  animation:globeSpin 30s linear infinite;filter:drop-shadow(0 0 2px rgba(125,255,178,.3))}
+@keyframes globeSpin{to{transform:translateX(-50%)}}
+.satlink .globe-grid{position:absolute;inset:0;border-radius:50%;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 14px,rgba(125,255,178,.13) 14px 15px),
+    repeating-linear-gradient(90deg,transparent 0 15px,rgba(125,255,178,.09) 15px 16px);
+  -webkit-mask-image:radial-gradient(circle at 52% 48%,#000 54%,transparent 76%);
+  mask-image:radial-gradient(circle at 52% 48%,#000 54%,transparent 76%)}
+.satlink .globe::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(circle at 30% 22%,rgba(125,255,178,.30),transparent 44%),
+    radial-gradient(circle at 74% 80%,rgba(0,0,0,.68),transparent 58%);
+  box-shadow:inset -16px -12px 44px rgba(0,0,0,.9),inset 10px 8px 30px rgba(125,255,178,.10)}
+.satlink .orbit{position:absolute;inset:0;pointer-events:none;z-index:3}
+.satlink .orbit::before{content:"";position:absolute;left:1%;right:1%;top:20%;bottom:26%;
+  border:1px dashed rgba(87,217,255,.38);border-radius:50%;transform:rotate(-13deg)}
+.satlink .sat{position:absolute;left:50%;top:15%;width:2.3rem;color:var(--ghost);
+  transform:translateX(-50%);filter:drop-shadow(0 0 9px rgba(87,217,255,.85));z-index:4}
+.satlink .sat svg{display:block;width:100%;height:auto}
+@supports (offset-path:ellipse(10px 10px at 50% 50%)){
+  .satlink .sat{offset-path:ellipse(45% 31% at 50% 50%);offset-anchor:center;offset-rotate:0deg;
+    transform:none;animation:satMove 13s linear infinite}
+}
+@keyframes satMove{to{offset-distance:100%}}
+.satlink .sat-meta{position:absolute;inset-inline:0;bottom:2%;display:flex;align-items:baseline;
+  justify-content:space-between;gap:.4rem;font-size:.55rem;letter-spacing:.12em;color:var(--muted);z-index:5}
+.satlink .sat-meta span{color:var(--teal)}
+.satlink .sat-meta i{font-style:normal;color:var(--ghost);opacity:.8}
+body.thermal .satlink .globe{background:radial-gradient(circle at 33% 27%,#4d2409,#1a0b03 62%,#0a0402 100%)}
+body.thermal .satlink .map{color:rgba(255,179,71,.36)}
+body.thermal .satlink{color:#ff7a45}
+
 /* subject / owner */
 .owner{border-radius:2px;background:linear-gradient(180deg,rgba(30,6,9,.6),rgba(4,9,6,.85));
   border:1px solid rgba(255,77,77,.32);box-shadow:inset 0 0 50px rgba(255,77,77,.06);
@@ -1268,11 +1309,13 @@ TEMPLATES = {
     (function () {
       /* live timecode */
       var tc = document.getElementById('timecode');
-      if (tc) {
+      var utc = document.getElementById('utcClock');
+      if (tc || utc) {
         var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
         window.setInterval(function () {
           var d = new Date();
-          tc.textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + ':' + p2(Math.floor(d.getMilliseconds() / 10));
+          if (tc) tc.textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + ':' + p2(Math.floor(d.getMilliseconds() / 10));
+          if (utc) utc.textContent = 'UTC ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds());
         }, 97);
       }
 
@@ -1793,6 +1836,7 @@ TEMPLATES = {
         </div>
       </div>
       {% set tag = "a" if owner_link else "aside" %}
+      <div class="feed-side">
       <{{ tag }} class="owner subject"{% if owner_link %} href="{{ owner_link }}" target="_blank" rel="noopener noreferrer" aria-label="R.AMI"{% endif %}>
         <span class="subj">SUBJECT-00 // CLEARANCE A</span>
         <div class="crown" aria-hidden="true">◉</div>
@@ -1801,6 +1845,43 @@ TEMPLATES = {
         <div class="orn" aria-hidden="true"><i></i><b>◆</b><i></i></div>
         <p class="orole">{{ t.owner_role }}</p>
       </{{ tag }}>
+      <div class="satlink" aria-hidden="true">
+        <div class="orbit"></div>
+        <div class="globe">
+          <svg class="map" viewBox="0 0 400 200" preserveAspectRatio="none">
+            <defs>
+              <g id="land">
+                <path d="M30 30c10-7 24-6 31 1 5 5 3 11 9 15 6 4 4 11-2 15-7 5-15 4-21 10-5 5-13 3-15-3-2-5 2-9-1-14-4-5-10-9-9-15 1-5 4-8 8-9z"/>
+                <path d="M52 100c7-3 13 1 13 8 0 5-4 8-4 13 0 7-4 13-9 15-5 1-9-3-9-9 0-5 4-8 4-14 0-5 2-10 5-13z"/>
+                <path d="M96 28c8-4 17-4 22 1 4 4 9 3 13 6 3 3 1 7-4 8-5 1-9-1-13 1-4 3-10 2-14 0-5-2-8-6-8-10 0-3 2-5 4-6z"/>
+                <path d="M108 50c9-4 18 0 20 7 2 6-2 10-5 14-3 5-2 11-7 14-4 3-10 1-11-4-1-4 2-8 0-12-2-5-7-8-6-12 1-3 5-5 9-7z"/>
+                <path d="M130 32c13-9 33-9 44 0 7 5 14 5 18 10 3 4 0 9-6 10-8 2-15-1-22 1-7 3-14 1-21-1-8-2-14-7-16-12-1-3 0-6 3-8z"/>
+                <path d="M156 58c5-2 10 1 10 6 0 4-3 7-4 11-1 4-5 6-7 3-2-3 0-8-2-11-2-4 0-7 3-9z"/>
+                <path d="M152 118c9-4 17 2 16 9-1 6-8 9-14 7-5-2-7-7-6-11 1-2 2-4 4-5z"/>
+                <path d="M66 6c9-4 18 0 20 6 2 5-3 8-9 8-7 0-13-4-14-8-1-3 1-5 3-6z"/>
+                <circle cx="128" cy="96" r="2.4"/>
+                <circle cx="136" cy="100" r="1.6"/>
+              </g>
+            </defs>
+            <use href="#land"/>
+            <use href="#land" x="200"/>
+          </svg>
+          <span class="globe-grid"></span>
+        </div>
+        <span class="sat">
+          <svg viewBox="0 0 64 44">
+            <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="23" y="15" width="18" height="13" rx="2"/>
+              <rect x="5" y="17" width="13" height="9" rx="1"/>
+              <rect x="46" y="17" width="13" height="9" rx="1"/>
+              <path d="M18 21.5h5M41 21.5h5M32 15V7M27 7h10M32 28v7"/>
+            </g>
+            <circle cx="32" cy="21.5" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <div class="sat-meta"><span>SAT-LINK</span><i id="utcClock">UTC --:--</i></div>
+      </div>
+      </div>
     </div>
     <ul class="stats">
       {% for s in t.stats %}
