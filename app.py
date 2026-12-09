@@ -6,7 +6,7 @@ from flask import (Flask, send_from_directory, render_template, request, redirec
                    flash, Response, session)
 from jinja2 import DictLoader
 from werkzeug.middleware.proxy_fix import ProxyFix
-import os, json, urllib.request, urllib.error, hmac, secrets, threading, time, sys
+import os, json, io, urllib.request, urllib.error, hmac, secrets, threading, time, sys, base64
 from datetime import datetime
 
 # باش الطباعة بالعربية ما تطيحش فـ Windows (cp1252)
@@ -32,7 +32,7 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     # Secure cookie غير ملي كتكون النسخة على HTTPS (Render)
     SESSION_COOKIE_SECURE=os.environ.get("RENDER", "").lower() == "true",
-    MAX_CONTENT_LENGTH=32 * 1024,
+    MAX_CONTENT_LENGTH=6 * 1024 * 1024,
     PREFERRED_URL_SCHEME="https",
 )
 
@@ -126,6 +126,27 @@ TEXT = {
         "vault_no_name": "بدون اسم",
         "vault_back": "رجع للضو",
         "vault_rate": "الباب كيتنفس ببطء. استنى شوية وعاود.",
+        "onair_nav": "البث",
+        "onair_title": "ON AIR",
+        "onair_lead": "غرفة التحكم. الكاميرا كتبان ليك بوحدك، وما كتصيفط حتى حاجة حتى تضغط «صيفط للبث». الصورة كتوصل مباشرة لبث GHOSTS فديسكورد.",
+        "onair_consent": "بضغطك على «فعّل الكاميرا» كتوافق تصوّر روحك وتصيفط الصورة لبث السيرفر. ما كنحتافظوش بالصورة فالسيرفر — غير كتعدّي للويب هوك.",
+        "onair_enable": "فعّل الكاميرا",
+        "onair_capture": "خود الصورة",
+        "onair_retake": "عاود",
+        "onair_send": "صيفط للبث",
+        "onair_name": "اسمك فديسكورد (اختياري)",
+        "onair_name_ph": "باش نعرفو شكون دخل البث",
+        "onair_sending": "كنصيفطو الصورة…",
+        "onair_ok": "دخلت للبث. الأرواح شافوك. 👁️",
+        "onair_err": "ما قدرناش نصيفطو الصورة. عاود جرّب.",
+        "onair_nocam": "المتصفح ما كيدعمش الكاميرا، ولا الصفحة ماشي HTTPS.",
+        "onair_denied": "الكاميرا مسدودة. سمح بها من إعدادات المتصفح وعاود.",
+        "onair_off": "الكاميرا مطفيّة",
+        "onair_live": "الكاميرا خدّامة",
+        "onair_taken": "الصورة واجدة",
+        "onair_tip": "خلي الضو قدامك، وما تحركش بزاف.",
+        "onair_btn": "دخل للبث",
+        "onair_soon": "قبل ما تصيفط، تقدر تعاود تصوّر. ما كاين حتى تصوير بلا موافقتك.",
         "services_lead": "هاذي هي الخدمات اللي كنقدمو فالسيرفر وفالموقع.",
         "contact_lead": "عمّر الفورم وغادي توصلنا رسالتك مباشرة فديسكورد.",
         "cta": "اضغط هنا",
@@ -214,6 +235,27 @@ TEXT = {
         "vault_no_name": "no name",
         "vault_back": "Back to the light",
         "vault_rate": "The door is breathing slowly. Wait a bit and try again.",
+        "onair_nav": "On Air",
+        "onair_title": "ON AIR",
+        "onair_lead": "The control room. Only you see your camera feed, and nothing is sent until you press “Send to the feed”. The photo goes straight into the GHOSTS Discord feed.",
+        "onair_consent": "By pressing “Enable camera” you agree to take your photo and send it to the server feed. We do not keep the image on the server — it only passes through the webhook.",
+        "onair_enable": "Enable camera",
+        "onair_capture": "Take the photo",
+        "onair_retake": "Retake",
+        "onair_send": "Send to the feed",
+        "onair_name": "Your Discord name (optional)",
+        "onair_name_ph": "So we know who entered the feed",
+        "onair_sending": "Sending the photo…",
+        "onair_ok": "You are on air. The ghosts have seen you. 👁️",
+        "onair_err": "We could not send the photo. Try again.",
+        "onair_nocam": "This browser does not support the camera, or the page is not HTTPS.",
+        "onair_denied": "The camera is blocked. Allow it in your browser settings and try again.",
+        "onair_off": "Camera off",
+        "onair_live": "Camera live",
+        "onair_taken": "Photo ready",
+        "onair_tip": "Keep the light in front of you, and don't move too much.",
+        "onair_btn": "Enter the feed",
+        "onair_soon": "You can retake before sending. Nothing is captured without your consent.",
         "services_lead": "These are the things we offer on the server and on this site.",
         "contact_lead": "Fill the form and your message lands straight in our Discord.",
         "cta": "Click here",
@@ -1048,6 +1090,41 @@ body.signal-lost .static{opacity:1;visibility:visible;animation:staticJump .95s 
 .intro .status em{color:var(--teal)}
 .intro .tools button{font-family:var(--mono);letter-spacing:.05em}
 
+/* on air // camera */
+.onair-box{max-width:1000px;margin:0 auto}
+.cam-shell{display:grid;grid-template-columns:1.12fr .88fr;gap:1.5rem;padding:1.4rem;position:relative;z-index:2}
+.cam-frame{position:relative;aspect-ratio:4/3;background:#020604;border:1px solid var(--line);
+  border-radius:2px;overflow:hidden;box-shadow:inset 0 0 60px rgba(0,0,0,.85)}
+.cam-frame video,.cam-frame>img{display:block;width:100%;height:100%;object-fit:cover}
+.cam-frame [hidden],.onair-side [hidden]{display:none!important}
+.cam-frame video{transform:scaleX(-1);background:#020604}
+.cam-frame::before,.cam-frame::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;z-index:4}
+.cam-frame::before{top:8px;left:8px;border-top:1px solid var(--teal);border-left:1px solid var(--teal);opacity:.6}
+.cam-frame::after{bottom:8px;right:8px;border-bottom:1px solid var(--teal);border-right:1px solid var(--teal);opacity:.6}
+.cam-idle{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.7rem;padding:1.2rem;text-align:center;color:var(--muted);
+  background:repeating-linear-gradient(0deg,rgba(125,255,178,.035) 0 1px,transparent 1px 4px),rgba(2,8,5,.9)}
+.cam-idle svg{width:76px;height:auto;color:var(--teal);opacity:.45}
+.cam-idle p{margin:0;font-family:var(--mono);font-size:.72rem;letter-spacing:.14em}
+.cam-hud{position:absolute;inset-inline:0;bottom:0;z-index:3;display:flex;justify-content:space-between;
+  padding:.42rem .7rem;font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;color:var(--teal);
+  background:linear-gradient(0deg,rgba(0,0,0,.8),transparent)}
+.cam-hud b{color:var(--blood);font-weight:400}
+.onair-side{display:flex;flex-direction:column;gap:.9rem;min-width:0}
+.onair-consent{margin:0;font-size:.8rem;line-height:1.7;color:var(--muted);
+  border-inline-start:2px solid var(--sun);padding-inline-start:.7rem}
+.onair-hint{margin:0;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;color:var(--teal);opacity:.75}
+.onair-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.onair-actions .btn{font-size:.8rem;padding:.7rem 1.15rem}
+.onair-status{font-family:var(--mono);font-size:.76rem;letter-spacing:.06em;min-height:1.3em;margin:0;color:var(--muted)}
+.onair-status.ok{color:var(--teal)}
+.onair-status.err{color:#ff8f8f}
+.onair-status[data-busy="1"]::after{content:"▌";animation:recBlink 1s steps(2) infinite;margin-inline-start:.2rem}
+.onair-box .cam-input{display:flex;flex-direction:column;gap:.35rem}
+.onair-box .cam-input label{font-size:.62rem}
+.btn.live{background:rgba(255,77,77,.09);border-color:rgba(255,77,77,.5);color:#ffb1a9;box-shadow:none}
+.btn.live:hover{background:rgba(255,77,77,.16);border-color:var(--blood);color:#ffd9d4}
+
 /* responsive */
 @media(max-width:1100px){
   .sys .signal{display:none}
@@ -1058,6 +1135,7 @@ body.signal-lost .static{opacity:1;visibility:visible;animation:staticJump .95s 
   .hero .subject{max-width:22rem;margin-inline:auto;order:0}
   .stats{margin-inline:1.2rem}
   .feed-ghost{width:56%;opacity:.04}
+  .cam-shell{grid-template-columns:1fr}
 }
 @media(max-width:820px){
   .bar{flex-wrap:wrap;row-gap:.35rem;padding:.4rem 4vw}
@@ -1185,6 +1263,7 @@ TEMPLATES = {
       <a href="{{ url_for('home') }}"><b>CH-01</b>{{ t.home }}</a>
       <a href="{{ url_for('services') }}"><b>CH-02</b>{{ t.services_nav }}</a>
       <a href="{{ url_for('contact') }}"><b>CH-03</b>{{ t.contact_nav }}</a>
+      <a href="{{ url_for('onair') }}"><b>CH-04</b>{{ t.onair_nav }}</a>
       <a class="langbtn" href="{{ url_for('set_lang', code=t.other) }}"><b>AUDIO</b>{{ t.lang_btn }}</a>
     </nav>
     <div class="sys">
@@ -1827,6 +1906,7 @@ TEMPLATES = {
         <p class="lead">{{ t.hero_p }}</p>
         <div class="actions">
           <a class="btn" href="{{ discord }}" target="_blank" rel="noopener noreferrer">{{ t.hero_join }} ↗</a>
+          <a class="btn live" href="{{ url_for('onair') }}">📷 {{ t.onair_btn }}</a>
           <a class="btn ghost" href="{{ url_for('contact') }}">{{ t.cta_btn }}</a>
         </div>
         <div class="chips">
@@ -2071,6 +2151,191 @@ TEMPLATES = {
   </div>
 </section>
 {% endblock %}""",
+    "onair.html": r"""{% extends "base.html" %}
+{% block title %}{{ t.onair_title }} · {{ t.name }}{% endblock %}
+{% block content %}
+<section class="page onair">
+  <div class="ch-head"><span class="ch">CH-04</span><h1>{{ t.onair_title }}</h1><span class="ch-rec">● REC</span></div>
+  <p class="sec-lead">{{ t.onair_lead }}</p>
+  <div class="onair-box">
+    <div class="feed-frame">
+      <div class="feed-top">
+        <span class="cam">CAM-YOU</span>
+        <span>ON AIR // GHOSTS</span>
+        <span class="sig" id="camState">{{ t.onair_off }}</span>
+        <span class="live"><i aria-hidden="true"></i>LIVE</span>
+      </div>
+      <div class="cam-shell">
+        <div class="cam-frame">
+          <video id="camVideo" playsinline autoplay muted aria-label="{{ t.onair_live }}"></video>
+          <img id="camShot" alt="{{ t.onair_taken }}" hidden>
+          <div class="cam-idle" id="camIdle">
+            <svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="7" width="30" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M32 14l12-6v18l-12-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <p>{{ t.onair_off }}</p>
+            <p class="onair-hint">{{ t.onair_tip }}</p>
+          </div>
+          <div class="cam-hud"><span id="camHud">STANDBY</span><b id="camTimer">00:00</b></div>
+        </div>
+        <div class="onair-side">
+          <p class="onair-consent">{{ t.onair_consent }}</p>
+          <p class="onair-hint">{{ t.onair_soon }}</p>
+          <div class="cam-input">
+            <label for="camName">{{ t.onair_name }}</label>
+            <input id="camName" maxlength="40" autocomplete="off" spellcheck="false" placeholder="{{ t.onair_name_ph }}">
+          </div>
+          <div class="onair-actions">
+            <button class="btn" id="camEnable" type="button">🎥 {{ t.onair_enable }}</button>
+            <button class="btn" id="camShoot" type="button" hidden>📸 {{ t.onair_capture }}</button>
+            <button class="btn" id="camSend" type="button" hidden>📡 {{ t.onair_send }}</button>
+            <button class="btn ghost" id="camRetake" type="button" hidden>↺ {{ t.onair_retake }}</button>
+          </div>
+          <p class="onair-status" id="camStatus" role="status" aria-live="polite"></p>
+          <a class="vault-back" href="{{ discord }}" target="_blank" rel="noopener noreferrer">{{ t.join }} ↗</a>
+        </div>
+      </div>
+      <div class="feed-foot">
+        <span>CAM-YOU</span>
+        <span>NO AUDIO</span>
+        <span class="warn">PRIVATE // CONSENT ONLY</span>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+(function () {
+  var CSRF = {{ csrf_token|tojson }};
+  var L = {
+    nocam: {{ t.onair_nocam|tojson }},
+    denied: {{ t.onair_denied|tojson }},
+    live: {{ t.onair_live|tojson }},
+    off: {{ t.onair_off|tojson }},
+    taken: {{ t.onair_taken|tojson }},
+    sending: {{ t.onair_sending|tojson }},
+    ok: {{ t.onair_ok|tojson }},
+    err: {{ t.onair_err|tojson }}
+  };
+  var video = document.getElementById('camVideo'),
+      shot = document.getElementById('camShot'),
+      idle = document.getElementById('camIdle'),
+      btnOn = document.getElementById('camEnable'),
+      btnShoot = document.getElementById('camShoot'),
+      btnSend = document.getElementById('camSend'),
+      btnRetake = document.getElementById('camRetake'),
+      stateEl = document.getElementById('camState'),
+      statusEl = document.getElementById('camStatus'),
+      hud = document.getElementById('camHud'),
+      timerEl = document.getElementById('camTimer'),
+      nameEl = document.getElementById('camName');
+  var stream = null, snap = null, startedAt = 0, tick = null;
+
+  function say(text, cls) {
+    statusEl.textContent = text || '';
+    statusEl.className = 'onair-status' + (cls ? ' ' + cls : '');
+    statusEl.removeAttribute('data-busy');
+  }
+  function busy(text) {
+    statusEl.textContent = text;
+    statusEl.className = 'onair-status';
+    statusEl.setAttribute('data-busy', '1');
+  }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function startTimer() {
+    startedAt = Date.now();
+    if (tick) window.clearInterval(tick);
+    tick = window.setInterval(function () {
+      var s = Math.floor((Date.now() - startedAt) / 1000);
+      timerEl.textContent = p2(Math.floor(s / 60)) + ':' + p2(s % 60);
+    }, 500);
+  }
+  function stopStream() {
+    if (stream) {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      stream = null;
+    }
+    video.srcObject = null;
+    if (tick) { window.clearInterval(tick); tick = null; }
+  }
+  function start() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say(L.nocam, 'err'); return; }
+    busy(L.live + ' …');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+      .then(function (s) {
+        stream = s;
+        video.srcObject = s;
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+        idle.hidden = true;
+        shot.hidden = true;
+        video.hidden = false;
+        snap = null;
+        btnOn.hidden = true;
+        btnShoot.hidden = false;
+        btnSend.hidden = true;
+        btnRetake.hidden = true;
+        stateEl.textContent = L.live;
+        hud.textContent = 'REC';
+        say(L.live, 'ok');
+        startTimer();
+      })
+      .catch(function () { say(L.denied, 'err'); });
+  }
+  function capture() {
+    if (!stream) { return; }
+    var w = video.videoWidth || 1280, h = video.videoHeight || 960;
+    var scale = Math.min(1, 900 / Math.max(w, h));
+    var c = document.createElement('canvas');
+    c.width = Math.round(w * scale);
+    c.height = Math.round(h * scale);
+    var ctx = c.getContext('2d');
+    ctx.translate(c.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, c.width, c.height);
+    snap = c.toDataURL('image/jpeg', 0.84);
+    shot.src = snap;
+    shot.hidden = false;
+    video.hidden = true;
+    stopStream();
+    btnShoot.hidden = true;
+    btnSend.hidden = false;
+    btnRetake.hidden = false;
+    btnSend.disabled = false;
+    stateEl.textContent = L.taken;
+    hud.textContent = 'CAPTURED';
+    say(L.taken, 'ok');
+  }
+  function send() {
+    if (!snap) { return; }
+    btnSend.disabled = true;
+    busy(L.sending);
+    fetch('/snap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF },
+      body: JSON.stringify({ image: snap, name: (nameEl.value || '').trim() })
+    }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+      .then(function (d) {
+        if (d && d.ok) {
+          say(L.ok, 'ok');
+          btnSend.hidden = true;
+          btnRetake.hidden = true;
+          nameEl.disabled = true;
+          stateEl.textContent = 'UPLINK OK';
+          hud.textContent = 'SENT';
+          snap = null;
+        } else {
+          say((d && d.error) || L.err, 'err');
+          btnSend.disabled = false;
+        }
+      })
+      .catch(function () { say(L.err, 'err'); btnSend.disabled = false; });
+  }
+  btnOn.addEventListener('click', start);
+  btnShoot.addEventListener('click', capture);
+  btnRetake.addEventListener('click', start);
+  btnSend.addEventListener('click', send);
+  window.addEventListener('pagehide', stopStream);
+})();
+</script>
+{% endblock %}""",
 }
 
 app.jinja_loader = DictLoader(TEMPLATES)
@@ -2091,8 +2356,13 @@ def csrf_token():
 
 def csrf_ok():
     sent = request.form.get("csrf", "")
+    if not sent:
+        sent = request.headers.get("X-CSRF-Token", "")
+    if not sent and request.is_json:
+        data = request.get_json(silent=True) or {}
+        sent = data.get("csrf", "") if isinstance(data, dict) else ""
     tok = session.get("_csrf", "")
-    return bool(tok) and bool(sent) and hmac.compare_digest(sent, tok)
+    return bool(tok) and bool(sent) and hmac.compare_digest(str(sent), tok)
 
 
 # ---- حماية بسيطة من الإسبام (فالذاكرة، كافية لموقع صغير) ----
@@ -2124,7 +2394,7 @@ def security_headers(resp):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-    resp.headers.setdefault("Permissions-Policy", "geolocation=(), camera=(), microphone=(), payment=()")
+    resp.headers.setdefault("Permissions-Policy", "geolocation=(), camera=(self), microphone=(), payment=()")
     resp.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
     resp.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
     resp.headers.setdefault("X-XSS-Protection", "0")
@@ -2140,9 +2410,9 @@ def security_headers(resp):
     )
     if request.is_secure or SITE_URL.startswith("https://"):
         resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-    if request.path in ("/contact", "/test-discord", "/vault"):
+    if request.path in ("/contact", "/test-discord", "/vault", "/onair", "/snap"):
         resp.headers["Cache-Control"] = "no-store"
-    if request.path in ("/test-discord", "/vault"):
+    if request.path in ("/test-discord", "/vault", "/snap"):
         resp.headers["X-Robots-Tag"] = "noindex, nofollow"
     resp.headers["Server"] = "GHOSTS"
     return resp
@@ -2179,7 +2449,7 @@ def robots():
 @app.route("/sitemap.xml")
 def sitemap():
     today = datetime.now().strftime("%Y-%m-%d")
-    pages = [("/", "1.0"), ("/services", "0.8"), ("/contact", "0.7")]
+    pages = [("/", "1.0"), ("/services", "0.8"), ("/contact", "0.7"), ("/onair", "0.6")]
     items = "".join(
         f"<url><loc>{SITE_URL}{path}</loc><lastmod>{today}</lastmod>"
         f"<changefreq>weekly</changefreq><priority>{prio}</priority></url>"
@@ -2236,6 +2506,56 @@ def send_to_discord(text):
     except Exception:
         print("[webhook] connection failed", flush=True)
         return False, "ما قدرناش نوصلو لديسكورد دابا. جرّب من بعد."
+
+
+def send_discord_photo(raw, name, ext):
+    """كيصيفط صورة (JPEG/PNG) للويب هوك كـ attachment. ما كيتسجل حتى حاجة فالسيرفر."""
+    url = DISCORD_WEBHOOK.strip().strip('"').strip("'")
+    if not url:
+        return False, "webhook_not_set"
+    if not (url.startswith("https://discord.com/api/webhooks/")
+            or url.startswith("https://discordapp.com/api/webhooks/")):
+        return False, "bad_url"
+    when = f"{datetime.now():%Y-%m-%d %H:%M}"
+    ctype = "image/png" if ext == "png" else "image/jpeg"
+    filename = f"ghosts-snap.{ext}"
+    caption = "📸 **ON AIR // صورة جديدة من البث**"
+    if name:
+        caption += f"\n👤 `{name}`"
+    payload = {
+        "content": caption,
+        "username": "GHOSTS // ON AIR",
+        "allowed_mentions": {"parse": []},
+        "attachments": [{"id": 0, "filename": filename,
+                         "description": "Camera capture from the site (visitor consent)"}],
+        "embeds": [{"color": 0xE03737, "footer": {"text": f"GHOSTS // {when}"},
+                    "image": {"url": f"attachment://{filename}"}}],
+    }
+    boundary = "----GHOSTS" + secrets.token_hex(10)
+    body = b"".join([
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"payload_json\"\r\n"
+        f"Content-Type: application/json\r\n\r\n".encode(),
+        json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"files[0]\"; "
+        f"filename=\"{filename}\"\r\nContent-Type: {ctype}\r\n\r\n".encode(),
+        raw,
+        f"\r\n--{boundary}--\r\n".encode(),
+    ])
+    req = urllib.request.Request(
+        url, data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}",
+                 "User-Agent": "MySiteBot/1.0"})
+    try:
+        r = urllib.request.urlopen(req, timeout=15)
+        if 200 <= r.status < 300:
+            return True, "ok"
+        return False, f"http_{r.status}"
+    except urllib.error.HTTPError as e:
+        print(f"[snap] webhook HTTP {e.code}", flush=True)
+        return False, f"http_{e.code}"
+    except Exception:
+        print("[snap] webhook connection failed", flush=True)
+        return False, "conn"
 
 
 def deliver(name, message):
@@ -2340,6 +2660,67 @@ def contact():
 def healthz():
     """نقطة خفيفة للـ uptime monitor باش يبقى الموقع (والبوت) صاحي."""
     return Response("ok", mimetype="text/plain")
+
+
+@app.route("/onair")
+def onair():
+    """كاميرا الزائر: تصوير بموافقة صريحة، وإرسال للويب هوك."""
+    return render_template("onair.html")
+
+
+@app.route("/snap", methods=["POST"])
+def snap():
+    """كياخد صورة dataURL من صفحة /onair وكيصيفطها للويب هوك (بلا تخزين)."""
+    t = TEXT[current_lang()]
+
+    def jout(obj, status=200):
+        return Response(json.dumps(obj, ensure_ascii=False), status=status,
+                        mimetype="application/json")
+
+    if not csrf_ok():
+        return jout({"ok": False, "error": t["onair_err"]}, 400)
+    if request.content_length and request.content_length > 5_500_000:
+        return jout({"ok": False, "error": t["onair_err"]}, 413)
+    if too_many("snap:" + client_ip(), limit=3, window=600):
+        return jout({"ok": False, "error": t["rate"]}, 429)
+    if too_many("snapday:" + client_ip(), limit=20, window=86400):
+        return jout({"ok": False, "error": t["rate"]}, 429)
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jout({"ok": False, "error": t["onair_err"]}, 400)
+    img = data.get("image", "")
+    name = " ".join(str(data.get("name", "")).replace("\x00", "").split())[:40]
+    if not isinstance(img, str) or "," not in img:
+        return jout({"ok": False, "error": t["onair_err"]}, 400)
+    head, b64 = img.split(",", 1)
+    if not head.startswith("data:image/") or ";base64" not in head:
+        return jout({"ok": False, "error": t["onair_err"]}, 400)
+    try:
+        raw = base64.b64decode(b64, validate=True)
+    except Exception:
+        return jout({"ok": False, "error": t["onair_err"]}, 400)
+    if not (600 <= len(raw) <= 3_500_000):
+        return jout({"ok": False, "error": t["onair_err"]}, 400)
+    if raw[:3] == b"\xff\xd8\xff":
+        ext = "jpg"
+    elif raw[:8] == b"\x89PNG\r\n\x1a\n":
+        ext = "png"
+    else:
+        return jout({"ok": False, "error": t["onair_err"]}, 400)
+    ok, info = send_discord_photo(raw, name, ext)
+    if not ok:
+        print(f"[snap] failed: {info}", flush=True)
+        return jout({"ok": False, "error": t["onair_err"]}, 502)
+    print(f"[snap] sent {len(raw) // 1024} KB", flush=True)
+    return jout({"ok": True})
+
+
+@app.errorhandler(413)
+def too_big(_e):
+    if request.path == "/snap":
+        return Response(json.dumps({"ok": False, "error": TEXT[current_lang()]["onair_err"]}),
+                        status=413, mimetype="application/json")
+    return Response("413 Payload Too Large", status=413, mimetype="text/plain; charset=utf-8")
 
 
 def _start_discord_bot():
