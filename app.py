@@ -717,19 +717,20 @@ CSS += r"""
 body{
   font-family:Tajawal,system-ui,sans-serif;font-size:17px;line-height:1.8;color:var(--ink);
   background:
-    linear-gradient(rgba(3,8,5,.86),rgba(3,8,5,.94)),
+    linear-gradient(rgba(3,8,5,.9),rgba(3,8,5,.96)),
     repeating-linear-gradient(0deg,rgba(125,255,178,.05) 0 1px,transparent 1px 3px),
     radial-gradient(900px 600px at 18% -10%,rgba(125,255,178,.12),transparent 62%),
     radial-gradient(700px 500px at 100% 10%,rgba(87,217,255,.08),transparent 60%),
-    url('/bg.jpg') center/cover fixed no-repeat,
     var(--bg);
 }
-body::before{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.30;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0 1px,transparent 1px 3px);
-  animation:scanMove 9s linear infinite}
+/* ثابت ومركّب مرة وحدة: ما كيعاودش يرسم مع السكرول */
+.bgart{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(rgba(3,8,5,.82),rgba(3,8,5,.92)),url('/bg.jpg') center/cover no-repeat;
+  transform:translateZ(0)}
+body::before{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.26;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0 1px,transparent 1px 3px)}
 body::after{content:"";position:fixed;inset:0;z-index:9997;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 45%,transparent 46%,rgba(0,0,0,.62) 100%);
-  animation:crtFlicker 9s steps(1) infinite}
+  background:radial-gradient(ellipse at 50% 45%,transparent 46%,rgba(0,0,0,.62) 100%)}
 @keyframes scanMove{to{background-position:0 9px}}
 @keyframes crtFlicker{0%,95%,100%{opacity:1}96%{opacity:.84}97%{opacity:1}98%{opacity:.9}99%{opacity:1}}
 main,footer{position:relative;z-index:1}
@@ -743,16 +744,16 @@ body.thermal{
     repeating-linear-gradient(0deg,rgba(255,179,71,.05) 0 1px,transparent 1px 3px),
     radial-gradient(900px 600px at 18% -10%,rgba(255,107,61,.17),transparent 62%),
     radial-gradient(700px 500px at 100% 10%,rgba(255,179,71,.11),transparent 60%),
-    url('/bg.jpg') center/cover fixed no-repeat,
     #0a0503;
 }
+body.thermal .bgart{background:linear-gradient(rgba(12,4,1,.82),rgba(8,3,1,.92)),url('/bg.jpg') center/cover no-repeat}
 body.thermal .avatar img,body.thermal .discord img{filter:sepia(1) saturate(2.6) hue-rotate(-22deg) contrast(1.08)}
 body.thermal .feed-ghost{fill:#ffb347}
 body.thermal .card{background:linear-gradient(180deg,rgba(38,16,6,.6),rgba(10,4,2,.8))}
 
 /* header */
 .bar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:.9rem;padding:.45rem 3vw;
-  background:rgba(3,8,5,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  background:rgba(3,8,5,.94);backdrop-filter:blur(7px);border-bottom:1px solid var(--line);
   box-shadow:0 14px 40px -34px #000}
 .bar::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;
   background:linear-gradient(90deg,transparent,var(--teal),transparent);opacity:.45}
@@ -1055,7 +1056,7 @@ footer{margin-top:4vh;border-top:1px solid var(--line);background:rgba(2,6,4,.88
 
 /* osd extras */
 .reticle{position:fixed;left:0;top:0;z-index:90;width:34px;height:34px;margin:-17px 0 0 -17px;
-  pointer-events:none;opacity:0;transition:opacity .2s;mix-blend-mode:screen}
+  pointer-events:none;opacity:0;transition:opacity .2s;mix-blend-mode:screen;will-change:transform}
 .reticle.on{opacity:1}
 .reticle::before,.reticle::after{content:"";position:absolute;background:rgba(125,255,178,.55)}
 .reticle::before{left:50%;top:0;width:1px;height:100%}
@@ -1138,7 +1139,9 @@ body.signal-lost .static{opacity:1;visibility:visible;animation:staticJump .95s 
   .cam-shell{grid-template-columns:1fr}
 }
 @media(max-width:820px){
-  .bar{flex-wrap:wrap;row-gap:.35rem;padding:.4rem 4vw}
+  .bar{flex-wrap:wrap;row-gap:.35rem;padding:.4rem 4vw;backdrop-filter:none}
+  .bgart{background-image:linear-gradient(rgba(3,8,5,.86),rgba(3,8,5,.94)),url('/bg.jpg')}
+  .satlink .sat{filter:drop-shadow(0 0 6px rgba(87,217,255,.6))}
   .sys{gap:.5rem;margin-inline-start:auto}
   .sys .tc,.sys .rec,.sys .signal{display:none}
   nav{position:fixed;inset-inline:0;top:var(--barh);flex-direction:column;align-items:stretch;gap:.35rem;
@@ -1209,6 +1212,7 @@ TEMPLATES = {
   </script>
 </head>
 <body>
+  <div class="bgart" aria-hidden="true"></div>
   <div class="static" id="static" aria-hidden="true"><span>SIGNAL LOST</span></div>
   <div class="reticle" id="reticle" aria-hidden="true"><span></span></div>
   <div class="coords" id="coords" aria-hidden="true">X:0000 Y:0000</div>
@@ -1443,12 +1447,17 @@ TEMPLATES = {
       var fine = window.matchMedia && window.matchMedia('(pointer:fine)').matches;
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (ret && fine && !calm) {
+        var rx = 0, ry = 0, rraf = null;
         document.addEventListener('mousemove', function (e) {
-          ret.style.left = e.clientX + 'px';
-          ret.style.top = e.clientY + 'px';
-          ret.classList.add('on');
-          if (co) co.textContent = 'X:' + String(e.clientX).padStart(4, '0') + ' Y:' + String(e.clientY).padStart(4, '0');
-        });
+          rx = e.clientX; ry = e.clientY;
+          if (rraf) return;
+          rraf = window.requestAnimationFrame(function () {
+            rraf = null;
+            ret.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)';
+            ret.classList.add('on');
+            if (co) co.textContent = 'X:' + String(rx).padStart(4, '0') + ' Y:' + String(ry).padStart(4, '0');
+          });
+        }, { passive: true });
         document.addEventListener('mouseleave', function () { ret.classList.remove('on'); });
       }
 
@@ -1658,24 +1667,27 @@ TEMPLATES = {
       /* ---------- fog + dust + cursor sparks ---------- */
       var c = fog, x = c.getContext('2d'), W = 0, H = 0, blobs = [], dust = [], sparks = [];
       function size() {
-        var d = Math.min(window.devicePixelRatio || 1, 2);
+        var d = Math.min(window.devicePixelRatio || 1, 1.25);
         W = c.width = Math.floor(innerWidth * d);
         H = c.height = Math.floor(innerHeight * d);
       }
       size();
       window.addEventListener('resize', size);
       var i;
-      for (i = 0; i < 14; i++) blobs.push({
+      for (i = 0; i < 7; i++) blobs.push({
         x: Math.random(), y: Math.random(), r: .18 + Math.random() * .25,
         vx: (Math.random() - .5) * .00018, vy: (Math.random() - .5) * .00008,
         a: .035 + Math.random() * .05
       });
-      for (i = 0; i < 70; i++) dust.push({
+      for (i = 0; i < 35; i++) dust.push({
         x: Math.random(), y: Math.random(), s: .6 + Math.random() * 1.8,
         v: .00006 + Math.random() * .00022, w: Math.random() * 6.28, a: .15 + Math.random() * .4
       });
-      function draw() {
+      var lastDraw = 0;
+      function draw(ts) {
         if (closed) return;
+        if (ts && ts - lastDraw < 33) { requestAnimationFrame(draw); return; }
+        lastDraw = ts || 0;
         x.clearRect(0, 0, W, H);
         blobs.forEach(function (b) {
           b.x += b.vx; b.y += b.vy;
@@ -1703,17 +1715,23 @@ TEMPLATES = {
         }
         requestAnimationFrame(draw);
       }
-      draw();
+      requestAnimationFrame(draw);
 
       /* ---------- flashlight follows mouse / finger ---------- */
+      var mx = 0, my = 0, mraf = null;
       function move(e) {
         var t = e.touches ? e.touches[0] : e;
-        if (Math.random() < .6) sparks.push({
+        mx = t.clientX; my = t.clientY;
+        if (sparks.length < 60 && Math.random() < .5) sparks.push({
           x: t.clientX, y: t.clientY, vx: (Math.random() - .5) * .8,
           vy: -Math.random() * .8 - .2, s: 1 + Math.random() * 2, l: 1
         });
-        el.style.setProperty('--mx', t.clientX + 'px');
-        el.style.setProperty('--my', t.clientY + 'px');
+        if (mraf) return;
+        mraf = window.requestAnimationFrame(function () {
+          mraf = null;
+          el.style.setProperty('--mx', mx + 'px');
+          el.style.setProperty('--my', my + 'px');
+        });
       }
       el.style.setProperty('--mx', '-300px');
       el.style.setProperty('--my', '-300px');
